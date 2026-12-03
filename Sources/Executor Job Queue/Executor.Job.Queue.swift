@@ -1,5 +1,5 @@
 public import Buffer
-public import Buffer_Ring_Primitive
+public import Buffer_Ring
 public import Deque
 public import Executor_Job
 public import Index

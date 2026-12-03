@@ -59,10 +59,6 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/heap", branch: "main"),
         .package(
-            url: "https://github.com/rule-codes/buffer-ring",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/clock",
             branch: "main"
         ),
@@ -75,10 +71,8 @@ let package = Package(
             url: "https://github.com/rule-codes/index",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main"),
-        .package(url: "https://github.com/rule-codes/buffer-linear", branch: "main"),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Shared"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ownership-shared", branch: "main"),
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
         .package(url: "https://github.com/rule-codes/store", branch: "main"),
     ],
@@ -121,18 +115,17 @@ let package = Package(
             name: "Executor Job Queue",
             dependencies: [
                 .target(name: "Executor Job"),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Deque", package: "deque"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear Primitive", package: "buffer-linear"),
-                .product(name: "Buffer Linear Bounded Primitive", package: "buffer-linear"),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Memory Allocator Pool", package: "memory"),
                 .product(name: "Memory Pool", package: "memory"),
                 .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Memory Allocator Protocol", package: "memory"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Ownership Shared Primitive", package: "ownership-shared"),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
             ]
