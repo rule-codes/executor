@@ -1,6 +1,6 @@
 # executor
 
-Use this package when you are building an executor yourself and need the job containers and signals it runs on: `Executor.Job.Queue` for a plain run queue, `Executor.Job.Deque` for per-worker work stealing, `Executor.Job.Priority` for jobs that must not run before a deadline, and `Executor.Shutdown.Flag` to tell workers to stop. To run work on a ready-made executor, use the sibling package swift-executors instead.
+Use this package when you are building an executor yourself and need the job containers and signals it runs on: `Executor.Job.Queue` for a plain run queue, `Executor.Job.Deque` for per-worker work stealing, `Executor.Job.Priority` for jobs that must not run before a deadline, and `Executor.Shutdown.Flag` to tell workers to stop. It also names an executor's place in a pool, `Executor.Affinity`, and its lifecycle, `Executor.Runtime`. To run work on a ready-made executor, use the Thread Executor product of thread instead.
 
 ## Laws
 
