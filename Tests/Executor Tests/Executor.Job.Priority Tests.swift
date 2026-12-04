@@ -3,7 +3,6 @@
     import _Concurrency
     import Clock
     import Executor
-    import Executor_Job_Priority
     import Executor_Test_Support
     import Testing
 
@@ -38,12 +37,12 @@
                 var pq = Executor.Job.Priority()
                 let deadline = Clock.Continuous.Instant(offset: .zero)
 
-                (0..<5).forEach { tag in
+                (UInt(0)..<5).forEach { tag in
                     pq.schedule(unsafe UnownedJob.mock(tag), at: deadline)
                 }
 
                 let fireTime = Clock.Continuous.Instant(offset: deadline.offset + .seconds(1))
-                var observed: [Int] = []
+                var observed: [UInt] = []
                 pq.drain(now: fireTime) { unsafe observed.append($0.tag) }
 
                 #expect(observed == [0, 1, 2, 3, 4])
@@ -56,11 +55,11 @@
                 let later = Clock.Continuous.Instant(offset: now.offset + .milliseconds(100))
                 let earlier = Clock.Continuous.Instant(offset: now.offset + .milliseconds(10))
 
-                pq.schedule(unsafe UnownedJob.mock(42), at: later)
-                pq.schedule(unsafe UnownedJob.mock(7), at: earlier)
+                pq.schedule(unsafe UnownedJob.mock(UInt(42)), at: later)
+                pq.schedule(unsafe UnownedJob.mock(UInt(7)), at: earlier)
 
                 let fireTime = Clock.Continuous.Instant(offset: now.offset + .seconds(1))
-                var observed: [Int] = []
+                var observed: [UInt] = []
                 pq.drain(now: fireTime) { unsafe observed.append($0.tag) }
 
                 #expect(observed == [7, 42])
@@ -73,14 +72,14 @@
                 let early = Clock.Continuous.Instant(offset: now.offset + .milliseconds(10))
                 let mid = Clock.Continuous.Instant(offset: now.offset + .milliseconds(50))
 
-                pq.schedule(unsafe UnownedJob.mock(100), at: mid)
-                pq.schedule(unsafe UnownedJob.mock(0), at: early)
-                pq.schedule(unsafe UnownedJob.mock(101), at: mid)
-                pq.schedule(unsafe UnownedJob.mock(1), at: early)
-                pq.schedule(unsafe UnownedJob.mock(2), at: early)
+                pq.schedule(unsafe UnownedJob.mock(UInt(100)), at: mid)
+                pq.schedule(unsafe UnownedJob.mock(UInt(0)), at: early)
+                pq.schedule(unsafe UnownedJob.mock(UInt(101)), at: mid)
+                pq.schedule(unsafe UnownedJob.mock(UInt(1)), at: early)
+                pq.schedule(unsafe UnownedJob.mock(UInt(2)), at: early)
 
                 let fireTime = Clock.Continuous.Instant(offset: now.offset + .seconds(1))
-                var observed: [Int] = []
+                var observed: [UInt] = []
                 pq.drain(now: fireTime) { unsafe observed.append($0.tag) }
 
                 #expect(observed == [0, 1, 2, 100, 101])

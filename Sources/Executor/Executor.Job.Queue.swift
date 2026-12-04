@@ -1,7 +1,6 @@
 public import Buffer
 public import Buffer_Ring
 public import Deque
-public import Executor_Job
 public import Index
 public import Memory
 public import Memory_Allocator
@@ -13,11 +12,11 @@ extension Executor.Job {
 
     public struct Queue: ~Copyable {
         @usableFromInline
-        internal var _storage: Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<UnownedJob>>.Ring>
+        internal var _storage: Deque::Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<UnownedJob>>.Ring>
 
         @inlinable
         public init() {
-            self._storage = Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<UnownedJob>>.Ring>()
+            self._storage = Deque::Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<UnownedJob>>.Ring>()
 
             do {
                 self._storage.reserve(try .init(64))

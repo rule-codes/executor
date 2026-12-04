@@ -1,11 +1,11 @@
-internal import Executor_Job
-internal import Executor_Job_Queue
-public import Executor_Primitive
 internal import Synchronization
 public import _Concurrency
 
 extension Executor {
 
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: an open class cannot be checked Sendable; its only stored properties are a Mutex that owns every
+    // mutable field and a @Sendable closure, both immutable after init.
     /// An executor whose jobs wait until a host gives it a turn.
     ///
     /// A host is an event loop that must not be blocked, such as a browser page's. Enqueueing a job never runs it:
