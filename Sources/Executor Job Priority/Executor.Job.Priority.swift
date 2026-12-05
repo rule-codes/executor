@@ -4,7 +4,7 @@
     public import Executor_Job
     public import Heap
     public import Index
-    public import Memory_Allocator_Protocol
+    public import Memory
 
     extension Executor.Job {
 

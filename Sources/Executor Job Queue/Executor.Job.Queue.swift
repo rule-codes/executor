@@ -4,8 +4,6 @@ public import Deque
 public import Executor_Job
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
 public import Storage
 public import _Concurrency
 
