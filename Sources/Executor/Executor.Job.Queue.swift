@@ -17,7 +17,7 @@ extension Executor.Job {
             self._storage = Deque::Deque<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<UnownedJob>>.Ring>()
 
             do {
-                self._storage.reserve(try .init(64))
+                self._storage.reserve(minimum: try .init(64))
             } catch {
                 preconditionFailure("A constant non-negative capacity is representable")
             }
