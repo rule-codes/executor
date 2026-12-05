@@ -1,4 +1,5 @@
 import Executor_Test_Support
+import Index
 import Synchronization
 import Testing
 import _Concurrency
@@ -9,7 +10,7 @@ private final class HeapHarness: @unchecked Sendable {
     let stolen = Atomic<Int>(0)
     let pushDone = Atomic<Int>(0)
 
-    init(capacity: Int) {
+    init(capacity: Index<UnownedJob>.Count) {
         self.deque = .init(capacity: capacity)
     }
 }
@@ -22,27 +23,27 @@ extension `Executor.Job.Deque Tests` {
 
         @Test
         func `empty Deque Reports Is Empty`() {
-            let deque = Executor.Job.Deque(capacity: 8)
+            let deque = Executor.Job.Deque(capacity: 8 as Index<UnownedJob>.Count)
             let empty = deque.isEmpty
             #expect(empty)
         }
 
         @Test
         func `take From Empty Returns Nil`() {
-            let deque = Executor.Job.Deque(capacity: 8)
+            let deque = Executor.Job.Deque(capacity: 8 as Index<UnownedJob>.Count)
             #expect(deque.take() == nil)
         }
 
         @Test
         func `steal From Empty Returns Nil`() {
-            let deque = Executor.Job.Deque(capacity: 8)
+            let deque = Executor.Job.Deque(capacity: 8 as Index<UnownedJob>.Count)
             #expect(deque.steal() == nil)
         }
 
         @Test
         func `push Take Round Trip`() {
-            let deque = Executor.Job.Deque(capacity: 8)
-            #expect(deque.push(unsafe UnownedJob.mock(42)))
+            let deque = Executor.Job.Deque(capacity: 8 as Index<UnownedJob>.Count)
+            #expect(deque.push(unsafe UnownedJob.mock(UInt(42))))
             let notEmpty = !deque.isEmpty
             #expect(notEmpty)
             let job = deque.take()
@@ -54,8 +55,8 @@ extension `Executor.Job.Deque Tests` {
 
         @Test
         func `push Steal Round Trip`() {
-            let deque = Executor.Job.Deque(capacity: 8)
-            #expect(deque.push(unsafe UnownedJob.mock(99)))
+            let deque = Executor.Job.Deque(capacity: 8 as Index<UnownedJob>.Count)
+            #expect(deque.push(unsafe UnownedJob.mock(UInt(99))))
             let job = deque.steal()
             #expect(job != nil)
             #expect(unsafe job!.tag == 99)
@@ -65,19 +66,19 @@ extension `Executor.Job.Deque Tests` {
 
         @Test
         func `push Returns False When Full`() {
-            let deque = Executor.Job.Deque(capacity: 4)
-            (0..<4).forEach { i in
+            let deque = Executor.Job.Deque(capacity: 4 as Index<UnownedJob>.Count)
+            (UInt(0)..<4).forEach { i in
                 #expect(deque.push(unsafe UnownedJob.mock(i)))
             }
-            let full = !deque.push(unsafe UnownedJob.mock(999))
+            let full = !deque.push(unsafe UnownedJob.mock(UInt(999)))
             #expect(full)
         }
 
         @Test
         func `lifo Take Fifo Steal`() {
-            let d = Executor.Job.Deque(capacity: 8)
+            let d = Executor.Job.Deque(capacity: 8 as Index<UnownedJob>.Count)
 
-            (0..<5).forEach { i in
+            (UInt(0)..<5).forEach { i in
                 #expect(d.push(unsafe UnownedJob.mock(i)))
             }
 
@@ -105,12 +106,14 @@ extension `Executor.Job.Deque Tests` {
                     var pushed = 0
                     var localTaken = 0
                     while pushed < totalPush {
-                        if h.deque.push(unsafe UnownedJob.mock(pushed)) {
+                        if h.deque.push(unsafe UnownedJob.mock(UInt(pushed))) {
                             pushed += 1
                             if pushed % 10 == 0, h.deque.take() != nil {
                                 localTaken += 1
                             }
                         } else {
+                            // swift-linter:disable:next task sleep
+                            // REASON: a back-off in a contended spin loop, so that the other tasks of the cooperative pool run; no result waits on it.
                             await Task.yield()
                         }
                     }
@@ -128,6 +131,8 @@ extension `Executor.Job.Deque Tests` {
                             if h.deque.steal() != nil {
                                 localStolen += 1
                             } else {
+                                // swift-linter:disable:next task sleep
+                                // REASON: a back-off in a contended spin loop, so that the other tasks of the cooperative pool run; no result waits on it.
                                 await Task.yield()
                             }
                         }

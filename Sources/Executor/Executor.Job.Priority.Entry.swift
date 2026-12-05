@@ -1,7 +1,6 @@
 #if Clock
     public import _Concurrency
     public import Clock
-    public import Executor_Job
 
     extension Executor.Job.Priority {
 

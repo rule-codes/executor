@@ -1,7 +1,3 @@
-internal import Executor_Job
-internal import Executor_Job_Queue
-internal import Executor_Primitive
-
 extension Executor.Hosted {
 
     struct State: ~Copyable {

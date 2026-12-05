@@ -41,6 +41,8 @@ extension `Executor.Shutdown.Flag Tests` {
         func `seeing the flag set makes the setter's earlier writes visible`(round: Int) async {
             let channel = Channel()
             async let observed: Int = {
+                // swift-linter:disable:next task sleep
+                // REASON: a back-off while spinning on the flag, so that the setter runs on a narrow pool; the test waits on the flag itself.
                 while !channel.flag.isSet { await Task.yield() }
                 return channel.payload.load(ordering: .relaxed)
             }()

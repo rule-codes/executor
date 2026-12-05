@@ -38,6 +38,8 @@ extension `Executor.Hosted Tests` {
 
         func incrementTwiceAcrossYield() async {
             value += 1
+            // swift-linter:disable:next task sleep
+            // REASON: the suspension is what the test covers: the actor resumes on the hosted executor only through a new job.
             await Task.yield()
             value += 1
         }

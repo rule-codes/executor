@@ -12,46 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Executor Job Priority", targets: ["Executor Job Priority"]),
-
-        .library(
-            name: "Executor Primitive",
-            targets: ["Executor Primitive"]
-        ),
-        .library(
-            name: "Executor Job",
-            targets: ["Executor Job"]
-        ),
-        .library(
-            name: "Executor Shutdown",
-            targets: ["Executor Shutdown"]
-        ),
-        .library(
-            name: "Executor Wait",
-            targets: ["Executor Wait"]
-        ),
-
-        .library(
-            name: "Executor Job Queue",
-            targets: ["Executor Job Queue"]
-        ),
-        .library(
-            name: "Executor Job Deque",
-            targets: ["Executor Job Deque"]
-        ),
-
-        .library(
-            name: "Executor Hosted",
-            targets: ["Executor Hosted"]
-        ),
-        .library(
-            name: "Executor",
-            targets: ["Executor"]
-        ),
-        .library(
-            name: "Executor Test Support",
-            targets: ["Executor Test Support"]
-        ),
+        .library(name: "Executor", targets: ["Executor"]),
+        .library(name: "Executor Test Support", targets: ["Executor Test Support"]),
     ],
     traits: [
         .trait(name: "Clock", description: "Deadline-ordered job scheduling.")
@@ -75,90 +37,28 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
         .package(url: "https://github.com/rule-codes/store", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
     ],
     targets: [
         .target(
-            name: "Executor Job Priority",
+            name: "Executor",
             dependencies: [
-                .target(name: "Executor Job", condition: .when(traits: ["Clock"])),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Clock", package: "clock"),
+                .product(name: "Deque", package: "deque"),
                 .product(name: "Heap", package: "heap"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Memory", package: "memory"),
-            ]
-        ),
-
-        .target(
-            name: "Executor Primitive",
-            dependencies: []
-        ),
-        .target(
-            name: "Executor Job",
-            dependencies: [
-                .target(name: "Executor Primitive")
-            ]
-        ),
-        .target(
-            name: "Executor Shutdown",
-            dependencies: [
-                .target(name: "Executor Primitive")
-            ]
-        ),
-        .target(
-            name: "Executor Wait",
-            dependencies: [
-                .target(name: "Executor Primitive")
-            ]
-        ),
-
-        .target(
-            name: "Executor Job Queue",
-            dependencies: [
-                .target(name: "Executor Job"),
-                .product(name: "Buffer Ring", package: "buffer"),
-                .product(name: "Deque", package: "deque"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Buffer Sharing", package: "buffer"),
+                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
             ]
         ),
-
-        .target(
-            name: "Executor Job Deque",
-            dependencies: [
-                .target(name: "Executor Job"),
-                .product(name: "Index", package: "index"),
-            ]
-        ),
-
-        .target(
-            name: "Executor Hosted",
-            dependencies: [
-                .target(name: "Executor Primitive"),
-                .target(name: "Executor Job"),
-                .target(name: "Executor Job Queue"),
-            ]
-        ),
-
-        .target(
-            name: "Executor",
-            dependencies: [
-                .target(name: "Executor Hosted"),
-                .target(name: "Executor Primitive"),
-                .target(name: "Executor Job"),
-                .target(name: "Executor Shutdown"),
-                .target(name: "Executor Wait"),
-                .target(name: "Executor Job Queue"),
-                .target(name: "Executor Job Deque"),
-                .target(name: "Executor Job Priority", condition: .when(traits: ["Clock"])),
-
-            ]
-        ),
-
         .target(
             name: "Executor Test Support",
             dependencies: [
@@ -166,14 +66,13 @@ let package = Package(
             ],
             path: "Tests/Support"
         ),
-
         .testTarget(
             name: "Executor Tests",
             dependencies: [
                 .target(name: "Executor"),
                 .target(name: "Executor Test Support"),
-                .target(name: "Executor Job Priority", condition: .when(traits: ["Clock"])),
                 .product(name: "Clock", package: "clock"),
+                .product(name: "Index", package: "index"),
             ]
         ),
     ],
@@ -181,25 +80,15 @@ let package = Package(
 )
 
 for target in package.targets where ![.system, .binary, .plugin, .macro].contains(target.type) {
-    let ecosystem: [SwiftSetting] = [
-        .strictMemorySafety(),
-        .enableUpcomingFeature("ExistentialAny"),
-        .enableUpcomingFeature("InternalImportsByDefault"),
-        .enableUpcomingFeature("MemberImportVisibility"),
-        .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
-        .enableExperimentalFeature("Lifetimes"),
-        .enableUpcomingFeature("InferIsolatedConformances"),
-    ]
-
-    let package: [SwiftSetting] = [
-        .define(
-            "KERNEL_AVAILABLE",
-            .when(platforms: [
-                .macOS, .iOS, .tvOS, .watchOS, .visionOS,
-                .linux, .windows, .android, .openbsd,
-            ])
-        )
-    ]
-
-    target.swiftSettings = (target.swiftSettings ?? []) + ecosystem + package
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+        ]
 }
