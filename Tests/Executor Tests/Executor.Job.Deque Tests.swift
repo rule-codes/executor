@@ -67,7 +67,7 @@ extension `Executor.Job.Deque Tests` {
         @Test
         func `push Returns False When Full`() {
             let deque = Executor.Job.Deque(capacity: 4 as Index<UnownedJob>.Count)
-            (UInt(0)..<4).forEach { i in
+            for i in UInt(0)..<4 {
                 #expect(deque.push(unsafe UnownedJob.mock(i)))
             }
             let full = !deque.push(unsafe UnownedJob.mock(UInt(999)))
@@ -78,7 +78,7 @@ extension `Executor.Job.Deque Tests` {
         func `lifo Take Fifo Steal`() {
             let d = Executor.Job.Deque(capacity: 8 as Index<UnownedJob>.Count)
 
-            (UInt(0)..<5).forEach { i in
+            for i in UInt(0)..<5 {
                 #expect(d.push(unsafe UnownedJob.mock(i)))
             }
 

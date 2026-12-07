@@ -37,7 +37,7 @@
                 var pq = Executor.Job.Priority()
                 let deadline = Clock.Continuous.Instant(offset: .zero)
 
-                (UInt(0)..<5).forEach { tag in
+                for tag in UInt(0)..<5 {
                     pq.schedule(unsafe UnownedJob.mock(tag), at: deadline)
                 }
 
