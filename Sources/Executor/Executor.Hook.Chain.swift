@@ -18,6 +18,4 @@ extension Executor.Hook {
 extension Executor.Hook.Chain {
 
     internal static let global = Mutex(Executor.Hook.Chain())
-
-    internal static let main = Mutex(Executor.Hook.Chain())
 }

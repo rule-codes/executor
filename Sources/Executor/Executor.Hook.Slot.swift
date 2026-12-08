@@ -9,9 +9,6 @@ extension Executor.Hook {
 
         /// Jobs enqueued on the global concurrent executor: new tasks, and default actors that must be scheduled.
         case global
-
-        /// Jobs enqueued on the main executor.
-        case main
     }
 }
 
@@ -54,21 +51,18 @@ extension Executor.Hook.Slot {
     ) -> Result {
         switch self {
         case .global: Executor.Hook.Chain.global.withLock(body)
-        case .main: Executor.Hook.Chain.main.withLock(body)
         }
     }
 
     internal var address: UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
         switch self {
         case .global: unsafe swift_executor_hook_global_v1()
-        case .main: unsafe swift_executor_hook_main_v1()
         }
     }
 
     internal var function: Function {
         switch self {
         case .global: { job, original in Executor.Hook.Slot.global.run(job, original) }
-        case .main: { job, original in Executor.Hook.Slot.main.run(job, original) }
         }
     }
 
