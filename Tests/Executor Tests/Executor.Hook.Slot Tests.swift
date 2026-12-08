@@ -83,6 +83,19 @@ extension `Executor.Hook.Slot Tests` {
         }
 
         @Test
+        func `an installed interceptor sees tasks until its registration is removed`() async {
+            let scope = `Executor.Hook.Slot Tests`.scope()
+            let seen = Seen(scope: scope)
+            await Marker.$scope.withValue(scope) {
+                let registration = Executor.Hook.Slot.global.install(seen.interceptor(.pass))
+                await Task.detached {}.value
+                registration.remove()
+                await Task.detached {}.value
+            }
+            #expect(seen.value == 1)
+        }
+
+        @Test
         func `the newest interceptor runs first and a taken job reaches no other`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let older = Seen(scope: scope)

@@ -28,7 +28,7 @@ extension Executor.Hook.Slot {
         with interceptor: Executor.Hook.Interceptor,
         _ body: () throws(Failure) -> Result
     ) throws(Failure) -> Result {
-        let identity = install(interceptor)
+        let identity = insert(interceptor)
         defer { remove(identity) }
         return try body()
     }
@@ -38,9 +38,14 @@ extension Executor.Hook.Slot {
         with interceptor: Executor.Hook.Interceptor,
         _ body: nonisolated(nonsending) () async throws(Failure) -> Result
     ) async throws(Failure) -> Result {
-        let identity = install(interceptor)
+        let identity = insert(interceptor)
         defer { remove(identity) }
         return try await body()
+    }
+
+    /// Installs an interceptor until the returned registration is removed.
+    public func install(_ interceptor: Executor.Hook.Interceptor) -> Executor.Hook.Registration {
+        Executor.Hook.Registration(slot: self, identity: insert(interceptor))
     }
 }
 
@@ -66,7 +71,7 @@ extension Executor.Hook.Slot {
         }
     }
 
-    internal func install(_ interceptor: Executor.Hook.Interceptor) -> UInt {
+    internal func insert(_ interceptor: Executor.Hook.Interceptor) -> UInt {
         withChain { chain in
             let identity = chain.next
             chain.next += 1
