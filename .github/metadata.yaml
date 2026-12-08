@@ -1,8 +1,0 @@
-description: "Executor — job-scheduling primitives: a thread-safe FIFO Job.Queue and a Chase-Lev work-stealing Job.Deque over UnownedJob, with a Shutdown.Flag."
-topics:
-  - molecules
-  - executor
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
