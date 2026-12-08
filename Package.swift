@@ -57,7 +57,13 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
+                .target(name: "Executor Shims"),
             ]
+        ),
+        .target(
+            name: "Executor Shims",
+            path: "Sources/Executor Shims",
+            publicHeadersPath: "include"
         ),
         .target(
             name: "Executor Test Support",
@@ -71,6 +77,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Executor"),
                 .target(name: "Executor Test Support"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Clock", package: "clock"),
                 .product(name: "Index", package: "index"),
             ]
