@@ -3,8 +3,7 @@ public import Ordinal
 
 extension Executor {
 
-    /// The position of one executor among `count` executors that share work.
-    public struct Affinity: Sendable, Equatable {
+    @frozen public struct Affinity: Sendable, Equatable {
 
         public let index: Ordinal
 

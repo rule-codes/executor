@@ -39,6 +39,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/store", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/queue", branch: "main"),
     ],
     targets: [
         .target(
@@ -55,6 +56,7 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Queue", package: "queue"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
                 .target(name: "Executor Shims"),

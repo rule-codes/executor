@@ -1,6 +1,6 @@
 extension Executor {
 
-    public enum Runtime: Sendable, Equatable {
+    @frozen public enum Runtime: Sendable, Equatable {
 
         case running
 

@@ -4,10 +4,8 @@ internal import _Concurrency
 
 extension Executor.Hook {
 
-    /// One of the runtime's enqueue hook slots.
-    public enum Slot: Sendable, Equatable, CaseIterable {
+    @frozen public enum Slot: Sendable, Equatable, CaseIterable {
 
-        /// Jobs enqueued on the global concurrent executor: new tasks, and default actors that must be scheduled.
         case global
     }
 }
@@ -18,12 +16,10 @@ extension Executor.Hook.Slot {
 
     internal typealias Function = @convention(thin) (UnownedJob, Original) -> Void
 
-    /// Whether the runtime has this slot. Without it, an interceptor is never called.
     public var isAvailable: Bool {
         unsafe address != nil
     }
 
-    /// Runs `body` with `interceptor` installed on this slot, and removes it when `body` returns or throws.
     public func intercept<Result: ~Copyable, Failure: Swift.Error>(
         with interceptor: Executor.Hook.Interceptor,
         _ body: () throws(Failure) -> Result
@@ -33,7 +29,6 @@ extension Executor.Hook.Slot {
         return try body()
     }
 
-    /// Runs `body` with `interceptor` installed on this slot, and removes it when `body` returns or throws.
     public func intercept<Result: ~Copyable, Failure: Swift.Error>(
         with interceptor: Executor.Hook.Interceptor,
         _ body: nonisolated(nonsending) () async throws(Failure) -> Result
@@ -43,7 +38,6 @@ extension Executor.Hook.Slot {
         return try await body()
     }
 
-    /// Installs an interceptor until the returned registration is removed.
     public func install(_ interceptor: Executor.Hook.Interceptor) -> Executor.Hook.Registration {
         Executor.Hook.Registration(slot: self, identity: insert(interceptor))
     }

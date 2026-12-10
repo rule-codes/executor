@@ -6,7 +6,6 @@ enum `Executor.Hook.Slot Tests` {}
 
 extension `Executor.Hook.Slot Tests` {
 
-    /// Marks the tasks a test makes, so that an interceptor counts only their enqueues.
     enum Marker {
         @TaskLocal static var scope: UInt = 0
     }

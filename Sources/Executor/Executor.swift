@@ -1,1 +1,1 @@
-public enum Executor {}
+@frozen public enum Executor {}

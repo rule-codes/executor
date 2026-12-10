@@ -1,11 +1,15 @@
+import Index
+import Queue
+import _Concurrency
+
 extension Executor.Hosted {
 
     struct State: ~Copyable {
-        var jobs: Executor.Job.Queue
+        var jobs: Queue<UnownedJob>
         var draining: Bool
 
         init() {
-            self.jobs = Executor.Job.Queue()
+            self.jobs = Queue<UnownedJob>(minimumCapacity: Index<UnownedJob>.Count(64))
             self.draining = false
         }
     }

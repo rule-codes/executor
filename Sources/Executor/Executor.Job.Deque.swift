@@ -9,7 +9,7 @@ extension Executor.Job {
     // swift-linter:disable:next unchecked sendable without reason
     // REASON: the ring is shared by one owner and its thieves by design; every slot hand-off is ordered by the
     // atomic top and bottom (Chase and Lev), and the storage and its pointer are immutable after init.
-    public struct Deque: ~Copyable, @unchecked Sendable {
+    @frozen public struct Deque: ~Copyable, @unchecked Sendable {
         @usableFromInline
         internal let _storage: ManagedBuffer<Int, UnownedJob>
 
@@ -25,7 +25,6 @@ extension Executor.Job {
         @usableFromInline
         internal let _bottom: Atomic<Int>
 
-        /// A deque that holds at most `capacity` jobs, a power of two.
         @inlinable
         public init(capacity: Index<UnownedJob>.Count) {
             let capacity = Int(bitPattern: capacity)

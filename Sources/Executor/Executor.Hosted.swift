@@ -1,3 +1,4 @@
+import Queue
 internal import Synchronization
 public import _Concurrency
 
@@ -6,14 +7,6 @@ extension Executor {
     // swift-linter:disable:next unchecked sendable without reason
     // REASON: an open class cannot be checked Sendable; its only stored properties are a Mutex that owns every
     // mutable field and a @Sendable closure, both immutable after init.
-    /// An executor whose jobs wait until a host gives it a turn.
-    ///
-    /// A host is an event loop that must not be blocked, such as a browser page's. Enqueueing a job never runs it:
-    /// the job is queued, and `wake` is called when the queue was empty, so the host can arrange a turn. On that
-    /// turn the host calls ``drain()``, which runs every queued job, including jobs enqueued while it runs.
-    ///
-    /// It is open so that a program can subclass it to add conformances this package cannot declare, such as the
-    /// standard library's main-executor protocol while that is not yet public. No member can be overridden.
     open class Hosted: SerialExecutor, TaskExecutor, @unchecked Sendable {
         private let state: Mutex<State>
         private let wake: @Sendable () -> Void
@@ -49,8 +42,6 @@ extension Executor.Hosted {
         unsafe UnownedTaskExecutor(ordinary: self)
     }
 
-    /// Runs every queued job, including jobs enqueued while it runs. A call made from inside a drain returns at
-    /// once.
     public func drain() {
         let entered = state.withLock { state -> Bool in
             if state.draining { return false }

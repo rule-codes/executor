@@ -2,7 +2,6 @@ public import _Concurrency
 
 extension UnownedJob {
 
-    /// A job that is never run, told apart from others by `tag`.
     @unsafe
     @inlinable
     public static func mock(_ tag: UInt) -> UnownedJob {
@@ -16,7 +15,6 @@ extension UnownedJob {
         unsafe mock(UInt(tag))
     }
 
-    /// The tag `mock(_:)` gave this job.
     @unsafe
     @inlinable
     public var tag: UInt {

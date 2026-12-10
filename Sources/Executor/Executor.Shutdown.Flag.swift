@@ -2,7 +2,7 @@ public import Synchronization
 
 extension Executor.Shutdown {
 
-    public struct Flag: ~Copyable, Sendable {
+    @frozen public struct Flag: ~Copyable, Sendable {
         @usableFromInline
         internal let _atomic: Atomic<Bool>
 

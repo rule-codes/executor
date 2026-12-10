@@ -1,4 +1,4 @@
 extension Executor {
 
-    public enum Wait {}
+    @frozen public enum Wait {}
 }

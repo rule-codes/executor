@@ -1,4 +1,4 @@
 extension Executor {
 
-    public enum Job {}
+    @frozen public enum Job {}
 }

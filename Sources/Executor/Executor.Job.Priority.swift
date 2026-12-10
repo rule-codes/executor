@@ -7,7 +7,7 @@
 
     extension Executor.Job {
 
-        public struct Priority: ~Copyable {
+        @frozen public struct Priority: ~Copyable {
             @usableFromInline
             internal var _storage: Heap<Entry>
 

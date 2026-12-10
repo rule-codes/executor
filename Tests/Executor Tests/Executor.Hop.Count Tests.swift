@@ -7,7 +7,6 @@ enum `Executor.Hop.Count Tests` {}
 
 extension `Executor.Hop.Count Tests` {
 
-    /// A serial executor the test makes, which counts the jobs it is given.
     final class Counting: SerialExecutor, Sendable {
         let hops = Executor.Hop.Count()
         let queue = DispatchQueue(label: "executor.hop.count.tests")
