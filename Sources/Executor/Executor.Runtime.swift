@@ -1,6 +1,7 @@
 extension Executor {
 
-    @frozen public enum Runtime: Sendable, Equatable {
+    // UNFROZEN: the lifecycle may gain a state, such as starting or paused
+    public enum Runtime: Sendable, Equatable {
 
         case running
 

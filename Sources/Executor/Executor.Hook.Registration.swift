@@ -1,6 +1,7 @@
 extension Executor.Hook {
 
-    @frozen public struct Registration: ~Copyable, Sendable {
+    // UNFROZEN: an opaque handle; its internal fields may change
+    public struct Registration: ~Copyable, Sendable {
 
         internal let slot: Executor.Hook.Slot
 

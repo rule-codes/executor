@@ -1,4 +1,4 @@
 extension Executor {
 
-    @frozen public enum Shutdown {}
+    public enum Shutdown {}
 }

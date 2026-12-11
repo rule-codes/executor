@@ -4,7 +4,8 @@ internal import _Concurrency
 
 extension Executor.Hook {
 
-    @frozen public enum Slot: Sendable, Equatable, CaseIterable {
+    // UNFROZEN: more hook points of the runtime may become slots
+    public enum Slot: Sendable, Equatable, CaseIterable {
 
         case global
     }

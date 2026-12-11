@@ -1,4 +1,4 @@
 extension Executor.Wait {
 
-    @frozen public enum Event {}
+    public enum Event {}
 }

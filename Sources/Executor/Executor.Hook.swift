@@ -1,4 +1,4 @@
 extension Executor {
 
-    @frozen public enum Hook {}
+    public enum Hook {}
 }

@@ -7,7 +7,8 @@
 
     extension Executor.Job {
 
-        @frozen public struct Priority: ~Copyable {
+        // UNFROZEN: a timer queue; cancellation or leeway may add state
+        public struct Priority: ~Copyable {
             @usableFromInline
             internal var _storage: Heap<Entry>
 
