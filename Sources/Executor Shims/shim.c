@@ -14,6 +14,22 @@ void *_Nullable *_Nullable swift_executor_hook_global_v1(void) {
     return &swift_task_enqueueGlobal_hook;
 }
 
+#elif defined(_WIN32)
+
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+void *_Nullable *_Nullable swift_executor_hook_global_v1(void) {
+    static const wchar_t *const modules[] = { L"swift_Concurrency.dll", 0 };
+    for (int index = 0; index < 2; index++) {
+        HMODULE module = GetModuleHandleW(modules[index]);
+        if (module == 0) { continue; }
+        FARPROC symbol = GetProcAddress(module, "swift_task_enqueueGlobal_hook");
+        if (symbol != 0) { return (void *_Nullable *_Nullable)(void *)symbol; }
+    }
+    return 0;
+}
+
 #else
 
 void *_Nullable *_Nullable swift_executor_hook_global_v1(void) {
