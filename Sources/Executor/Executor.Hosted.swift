@@ -1,18 +1,19 @@
+import Buffer_Ring
+internal import Lock
 import Queue
-internal import Synchronization
 public import _Concurrency
 
 extension Executor {
 
     // swift-linter:disable:next unchecked sendable without reason
-    // REASON: an open class cannot be checked Sendable; its only stored properties are a Mutex that owns every
+    // REASON: an open class cannot be checked Sendable; its only stored properties are a Lock that owns every
     // mutable field and a @Sendable closure, both immutable after init.
     open class Hosted: SerialExecutor, TaskExecutor, @unchecked Sendable {
-        private let state: Mutex<State>
+        private let state: Lock<State>
         private let wake: @Sendable () -> Void
 
         public init(wake: @escaping @Sendable () -> Void) {
-            self.state = Mutex(State())
+            self.state = Lock(State())
             self.wake = wake
         }
     }

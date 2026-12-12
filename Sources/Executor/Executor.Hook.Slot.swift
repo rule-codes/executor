@@ -1,5 +1,5 @@
 internal import Executor_Shims
-internal import Synchronization
+internal import Lock
 internal import _Concurrency
 
 extension Executor.Hook {

@@ -34,6 +34,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Sharing"]),
+        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
         .package(url: "https://github.com/rule-codes/store", branch: "main"),
@@ -54,6 +55,7 @@ let package = Package(
                 .product(name: "Deque", package: "deque"),
                 .product(name: "Heap", package: "heap"),
                 .product(name: "Index", package: "index"),
+                .product(name: "Lock", package: "lock"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Queue", package: "queue"),

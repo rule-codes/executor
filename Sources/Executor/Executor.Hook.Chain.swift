@@ -1,4 +1,4 @@
-internal import Synchronization
+internal import Lock
 internal import _Concurrency
 
 extension Executor.Hook {
@@ -15,5 +15,5 @@ extension Executor.Hook {
 
 extension Executor.Hook.Chain {
 
-    internal static let global = Mutex(Executor.Hook.Chain())
+    internal static let global = Lock(Executor.Hook.Chain())
 }
