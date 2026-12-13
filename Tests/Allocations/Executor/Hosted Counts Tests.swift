@@ -21,5 +21,15 @@
                 Self.hosted.enqueue(ExecutorJob(Self.fake))
             }
         }
+
+        @Test
+        func `Job.Link wraps a job and reads its link without an allocation`() {
+            Self.record("Executor.Job.Link.init(_:)", expected: 0) {
+                Benchmark.consume(Executor.Job.Link(Self.fake))
+            }
+            Self.record("Executor.Job.Link.link", expected: 0) {
+                Benchmark.consume(Executor.Job.Link(Self.fake).link)
+            }
+        }
     }
 #endif
