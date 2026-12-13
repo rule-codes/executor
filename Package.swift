@@ -22,11 +22,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/deque",
-            branch: "main"
-        ),
-
-        .package(
             url: "https://github.com/rule-codes/index",
             branch: "main"
         ),
@@ -48,7 +43,6 @@ let package = Package(
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Clock", package: "clock"),
-                .product(name: "Deque", package: "deque"),
                 .product(name: "Heap", package: "heap"),
                 .product(name: "Heap Bucket", package: "heap"),
                 .product(name: "Index", package: "index"),
