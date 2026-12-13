@@ -15,9 +15,6 @@ let package = Package(
         .library(name: "Executor", targets: ["Executor"]),
         .library(name: "Executor Test Support", targets: ["Executor Test Support"]),
     ],
-    traits: [
-        .trait(name: "Clock", description: "Deadline-ordered job scheduling.")
-    ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/heap", branch: "main"),
         .package(
