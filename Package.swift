@@ -37,7 +37,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/store", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/queue", branch: "main"),
+        .package(url: "https://github.com/rule-codes/stack", branch: "main", traits: ["Atomic"]),
     ],
     targets: [
         .target(
@@ -45,7 +45,6 @@ let package = Package(
             dependencies: [
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Clock", package: "clock"),
@@ -56,7 +55,7 @@ let package = Package(
                 .product(name: "Lock", package: "lock"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Queue", package: "queue"),
+                .product(name: "Stack Atomic", package: "stack"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
                 .target(name: "Executor Shims"),

@@ -51,11 +51,11 @@ extension `Executor.Hosted Tests` {
     struct Test {
 
         @Test
-        func `a new executor is empty and a drain with nothing queued returns`() {
-            let executor = Executor.Hosted {}
-            #expect(executor.isEmpty)
+        func `a drain with nothing queued returns without a wake`() {
+            let wakes = Mutex(0)
+            let executor = Executor.Hosted { wakes.withLock { $0 += 1 } }
             executor.drain()
-            #expect(executor.isEmpty)
+            #expect(wakes.withLock { $0 } == 0)
         }
 
         @Test
@@ -72,14 +72,13 @@ extension `Executor.Hosted Tests` {
             for await _ in wakes.signal { break }
 
             #expect(wakes.count.withLock { $0 } == 1)
-            #expect(!executor.isEmpty)
             #expect(!ran.withLock { $0 })
 
             executor.drain()
             await task.value
 
             #expect(ran.withLock { $0 })
-            #expect(executor.isEmpty)
+            #expect(wakes.count.withLock { $0 } == 1)
         }
 
         @Test
