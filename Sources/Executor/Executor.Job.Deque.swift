@@ -41,12 +41,6 @@ extension Executor.Job {
             self._top = Atomic<Int>(0)
             self._bottom = Atomic<Int>(0)
         }
-
-        @available(*, deprecated, message: "rewrite: Executor.Job.Deque(capacity: Index<UnownedJob>.Count(_unchecked: Cardinal(UInt($0))))")
-        @inlinable
-        public init(capacity: Int) {
-            self.init(capacity: Index<UnownedJob>.Count(_unchecked: Cardinal(UInt(capacity))))
-        }
     }
 }
 

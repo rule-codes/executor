@@ -15,12 +15,5 @@ extension Executor {
             self.index = index
             self.count = count
         }
-
-        @available(*, deprecated, message: "rewrite: Executor.Affinity(index: Ordinal(UInt($0)), count: Cardinal(UInt($1)))")
-        public init(index: Int, count: Int) {
-            precondition(count > 0, "Executor.Affinity: count must be positive")
-            precondition((0..<count).contains(index), "Executor.Affinity: index out of range")
-            self.init(index: Ordinal(UInt(index)), count: Cardinal(UInt(count)))
-        }
     }
 }
