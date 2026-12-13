@@ -3,7 +3,6 @@
     import Benchmark
     import Clock
     import Executor
-    import Executor_Test_Support
     import Testing
 
     extension Allocations {
@@ -14,7 +13,7 @@
 
         static func grown() -> Executor.Job.Schedule<Clock.Continuous.Instant> {
             var schedule = Executor.Job.Schedule<Clock.Continuous.Instant>()
-            for tag in UInt(0)..<16 { schedule.schedule(unsafe UnownedJob.mock(tag), at: Self.deadline) }
+            for tag in UInt(0)..<16 { schedule.schedule(Self.job(tag), at: Self.deadline) }
             schedule.drain(now: Self.now) { _ in }
             return schedule
         }
@@ -30,7 +29,7 @@
         func `Job.Schedule.schedule keeps nothing once the heap has grown`() {
             var schedule = Self.grown()
             Self.record("Executor.Job.Schedule.schedule(_:at:tolerance:)", expected: 0) {
-                schedule.schedule(unsafe UnownedJob.mock(UInt(1)), at: Self.deadline, tolerance: .milliseconds(1))
+                schedule.schedule(Self.job(1), at: Self.deadline, tolerance: .milliseconds(1))
             }
             Benchmark.consume(schedule.count)
         }
@@ -38,7 +37,7 @@
         @Test
         func `Job.Schedule.pop keeps nothing once the heap has grown`() {
             var schedule = Self.grown()
-            for tag in UInt(0)..<8 { schedule.schedule(unsafe UnownedJob.mock(tag), at: Self.deadline) }
+            for tag in UInt(0)..<8 { schedule.schedule(Self.job(tag), at: Self.deadline) }
             Self.record("Executor.Job.Schedule.pop(now:)", expected: 0) {
                 Benchmark.consume(schedule.pop(now: Self.now))
             }

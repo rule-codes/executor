@@ -16,7 +16,7 @@ let package = Package(
         .library(name: "Executor Test Support", targets: ["Executor Test Support"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/heap", branch: "main"),
+        .package(url: "https://github.com/rule-codes/heap", branch: "main", traits: ["Bitset"]),
         .package(
             url: "https://github.com/rule-codes/clock",
             branch: "main"
@@ -51,6 +51,7 @@ let package = Package(
                 .product(name: "Clock", package: "clock"),
                 .product(name: "Deque", package: "deque"),
                 .product(name: "Heap", package: "heap"),
+                .product(name: "Heap Bucket", package: "heap"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Lock", package: "lock"),
                 .product(name: "Memory", package: "memory"),
