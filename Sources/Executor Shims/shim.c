@@ -46,3 +46,31 @@ void *_Nullable swift_executor_hook_exchange_v1(void *_Nullable *_Nonnull slot, 
 uintptr_t *_Nonnull swift_executor_job_private_v1(void *_Nonnull job) {
     return (uintptr_t *)job + 2;
 }
+
+// The calling thread, as a number that no other living thread has and that is never 0.
+#if defined(_WIN32)
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+
+uintptr_t swift_executor_thread_current_v1(void) {
+    return (uintptr_t)GetCurrentThreadId();
+}
+
+#elif defined(__wasi__) && !defined(_REENTRANT)
+
+uintptr_t swift_executor_thread_current_v1(void) {
+    return 1;
+}
+
+#else
+
+#include <pthread.h>
+
+uintptr_t swift_executor_thread_current_v1(void) {
+    return (uintptr_t)pthread_self();
+}
+
+#endif
