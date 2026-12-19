@@ -5,8 +5,7 @@ public import _Concurrency
 
 extension Executor {
 
-    // swift-linter:disable:next unchecked sendable without reason
-    // REASON: an open class cannot be checked Sendable; its stored properties are a lock-free inbox, a
+    // SAFETY: an open class cannot be checked Sendable; its stored properties are a lock-free inbox, a
     // @Sendable closure and an atomic, all set in init and never replaced.
     open class Hosted: SerialExecutor, TaskExecutor, @unchecked Sendable {
         private let inbox: Executor.Job.Inbox
@@ -67,8 +66,6 @@ extension Executor.Hosted {
         drainer.load(ordering: .acquiring) == UInt(swift_executor_thread_current_v1())
     }
 
-    // swift-linter:disable:next compound identifier
-    // REASON: witness of SerialExecutor.checkIsolated(), a requirement of the standard library.
     public func checkIsolated() {
         guard isIsolatingCurrentContext() == true else {
             preconditionFailure(
