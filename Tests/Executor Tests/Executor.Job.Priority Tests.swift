@@ -127,7 +127,7 @@ struct `Executor.Job.Priority Tests` {
         #expect(drain(&queue) == [0, 100, 1, 101, 2, 102])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `push reads the band from the job's priority`() async {
         let (stream, continuation) = AsyncStream<UnownedJob>.makeStream()
         let capture = Capture(jobs: continuation)

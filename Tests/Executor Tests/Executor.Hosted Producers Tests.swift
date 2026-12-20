@@ -31,7 +31,7 @@ extension `Executor.Hosted Tests` {
         static let producers = 8
         static let jobs = 500
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `jobs from several threads each run once, in order per producer, with one wake per sleep`() {
             let arrivals = Arrivals()
             let executor = Executor.Hosted { arrivals.wake() }

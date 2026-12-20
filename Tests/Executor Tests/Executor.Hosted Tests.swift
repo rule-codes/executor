@@ -56,7 +56,7 @@ extension `Executor.Hosted Tests` {
             #expect(wakes.withLock { $0 } == 0)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `an enqueued job asks for a turn and runs only when drained`() async {
             let wakes = Wakes()
             let ran = Mutex(false)
@@ -79,7 +79,7 @@ extension `Executor.Hosted Tests` {
             #expect(wakes.count.withLock { $0 } == 1)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a job that arrives after a drain asks for another turn`() async {
             let wakes = Wakes()
             let executor = Executor.Hosted { wakes.record() }

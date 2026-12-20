@@ -58,7 +58,7 @@ extension `Executor.Hook.Slot Tests` {
     @Suite
     struct Integration {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `an interceptor sees the creation of a task the test makes`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let seen = Seen(scope: scope)
@@ -70,7 +70,7 @@ extension `Executor.Hook.Slot Tests` {
             #expect(seen.value == 1)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a removed interceptor sees nothing`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let seen = Seen(scope: scope)
@@ -81,7 +81,7 @@ extension `Executor.Hook.Slot Tests` {
             #expect(seen.value == 0)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `an installed interceptor sees tasks until its registration is removed`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let seen = Seen(scope: scope)
@@ -94,7 +94,7 @@ extension `Executor.Hook.Slot Tests` {
             #expect(seen.value == 1)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the newest interceptor runs first and a taken job reaches no other`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let older = Seen(scope: scope)
