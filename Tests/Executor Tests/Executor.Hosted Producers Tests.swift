@@ -7,14 +7,23 @@ extension `Executor.Hosted Tests` {
     final class Arrivals: Sendable {
         let order = Mutex<[(producer: Int, sequence: Int)]>([])
         let wakes = Atomic<Int>(0)
-        let turn = DispatchSemaphore(value: 0)
+        // SAFETY: the executor's wake adds one from any producer thread while the consumer takes one; no await inside.
+        let turns = Mutex(0)
     }
 }
 
 extension `Executor.Hosted Tests`.Arrivals {
     func wake() {
         wakes.add(1, ordering: .relaxed)
-        turn.signal()
+        turns.withLock { $0 += 1 }
+    }
+
+    func take() -> Bool {
+        turns.withLock { turns in
+            guard turns > 0 else { return false }
+            turns -= 1
+            return true
+        }
     }
 
     func record(_ producer: Int, _ sequence: Int) {
@@ -32,21 +41,21 @@ extension `Executor.Hosted Tests` {
         static let jobs = 500
 
         @Test(.timeLimit(.minutes(1)))
-        func `jobs from several threads each run once, in order per producer, with one wake per sleep`() {
+        func `jobs from several threads each run once, in order per producer, with one wake per sleep`() async {
             let arrivals = Arrivals()
             let executor = Executor.Hosted { arrivals.wake() }
             let total = Self.producers * Self.jobs
-            let finished = DispatchSemaphore(value: 0)
             let drains = Mutex(0)
 
-            let consumer = DispatchQueue(label: "consumer")
-            consumer.async {
+            let consumer = Task.detached {
                 while arrivals.count < total {
-                    arrivals.turn.wait()
+                    guard arrivals.take() else {
+                        do { try await Task.sleep(for: .milliseconds(1)) } catch {}
+                        continue
+                    }
                     executor.drain()
                     drains.withLock { $0 += 1 }
                 }
-                finished.signal()
             }
 
             DispatchQueue.concurrentPerform(iterations: Self.producers) { producer in
@@ -56,7 +65,7 @@ extension `Executor.Hosted Tests` {
                     }
                 }
             }
-            finished.wait()
+            await consumer.value
 
             let order = arrivals.order.withLock { $0 }
             #expect(order.count == total)
