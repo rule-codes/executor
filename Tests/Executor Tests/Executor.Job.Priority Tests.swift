@@ -17,6 +17,7 @@ private final class Capture: SerialExecutor {
 
 private actor Recorder {
     nonisolated let executor: Capture
+    // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
     nonisolated let order = Mutex<[Int]>([])
 
     init(executor: Capture) { self.executor = executor }

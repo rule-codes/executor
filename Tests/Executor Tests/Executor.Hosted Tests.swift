@@ -6,7 +6,7 @@ enum `Executor.Hosted Tests` {}
 
 extension `Executor.Hosted Tests` {
     final class Wakes: Sendable {
-        let count = Mutex(0)
+        let count = Atomic<Int>(0)
         let signal: AsyncStream<Void>
         let continuation: AsyncStream<Void>.Continuation
 
@@ -15,7 +15,7 @@ extension `Executor.Hosted Tests` {
         }
 
         func record() {
-            count.withLock { $0 += 1 }
+            count.add(1, ordering: .sequentiallyConsistent)
             continuation.yield()
         }
     }
@@ -50,33 +50,33 @@ extension `Executor.Hosted Tests` {
 
         @Test
         func `a drain with nothing queued returns without a wake`() {
-            let wakes = Mutex(0)
-            let executor = Executor.Hosted { wakes.withLock { $0 += 1 } }
+            let wakes = Atomic<Int>(0)
+            let executor = Executor.Hosted { wakes.add(1, ordering: .sequentiallyConsistent) }
             executor.drain()
-            #expect(wakes.withLock { $0 } == 0)
+            #expect(wakes.load(ordering: .sequentiallyConsistent) == 0)
         }
 
         @Test(.timeLimit(.minutes(1)))
         func `an enqueued job asks for a turn and runs only when drained`() async {
             let wakes = Wakes()
-            let ran = Mutex(false)
+            let ran = Atomic<Bool>(false)
             let executor = Executor.Hosted { wakes.record() }
             let counter = Counter(executor: executor)
 
             let task = Task {
                 await counter.increment()
-                ran.withLock { $0 = true }
+                ran.store(true, ordering: .sequentiallyConsistent)
             }
             for await _ in wakes.signal { break }
 
-            #expect(wakes.count.withLock { $0 } == 1)
-            #expect(!ran.withLock { $0 })
+            #expect(wakes.count.load(ordering: .sequentiallyConsistent) == 1)
+            #expect(ran.load(ordering: .sequentiallyConsistent) == false)
 
             executor.drain()
             await task.value
 
-            #expect(ran.withLock { $0 })
-            #expect(wakes.count.withLock { $0 } == 1)
+            #expect(ran.load(ordering: .sequentiallyConsistent) == true)
+            #expect(wakes.count.load(ordering: .sequentiallyConsistent) == 1)
         }
 
         @Test(.timeLimit(.minutes(1)))
@@ -84,24 +84,24 @@ extension `Executor.Hosted Tests` {
             let wakes = Wakes()
             let executor = Executor.Hosted { wakes.record() }
             let counter = Counter(executor: executor)
-            let finished = Mutex(false)
+            let finished = Atomic<Bool>(false)
 
             let task = Task {
                 await counter.incrementTwiceAcrossYield()
-                finished.withLock { $0 = true }
+                finished.store(true, ordering: .sequentiallyConsistent)
             }
             var turns = wakes.signal.makeAsyncIterator()
 
             await turns.next()
             executor.drain()
-            #expect(!finished.withLock { $0 })
+            #expect(finished.load(ordering: .sequentiallyConsistent) == false)
 
             await turns.next()
             executor.drain()
             await task.value
 
-            #expect(finished.withLock { $0 })
-            #expect(wakes.count.withLock { $0 } == 2)
+            #expect(finished.load(ordering: .sequentiallyConsistent) == true)
+            #expect(wakes.count.load(ordering: .sequentiallyConsistent) == 2)
         }
     }
 }

@@ -5,6 +5,7 @@ import Testing
 
 extension `Executor.Hosted Tests` {
     final class Arrivals: Sendable {
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         let order = Mutex<[(producer: Int, sequence: Int)]>([])
         let wakes = Atomic<Int>(0)
         // SAFETY: the executor's wake adds one from any producer thread while the consumer takes one; no await inside.
@@ -45,7 +46,7 @@ extension `Executor.Hosted Tests` {
             let arrivals = Arrivals()
             let executor = Executor.Hosted { arrivals.wake() }
             let total = Self.producers * Self.jobs
-            let drains = Mutex(0)
+            let drains = Atomic<Int>(0)
 
             let consumer = Task.detached {
                 while arrivals.count < total {
@@ -54,7 +55,7 @@ extension `Executor.Hosted Tests` {
                         continue
                     }
                     executor.drain()
-                    drains.withLock { $0 += 1 }
+                    drains.add(1, ordering: .sequentiallyConsistent)
                 }
             }
 
@@ -75,7 +76,7 @@ extension `Executor.Hosted Tests` {
                 next[arrival.producer] = arrival.sequence + 1
             }
             #expect(next == [Int](repeating: Self.jobs, count: Self.producers))
-            #expect(arrivals.wakes.load(ordering: .relaxed) == drains.withLock { $0 })
+            #expect(arrivals.wakes.load(ordering: .relaxed) == drains.load(ordering: .sequentiallyConsistent))
         }
     }
 }
