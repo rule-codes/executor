@@ -1,15 +1,50 @@
 # executor
 
-Use this package when you are building an executor yourself and need the job containers and signals it runs on: `Executor.Job.Inbox` for a lock-free inbox, `Executor.Job.Priority` for a run queue by `Executor.Job.Band`, and `Executor.Job.Schedule` for jobs that must not run before a deadline. `Executor.Hosted` is a serial executor that a host's own loop drains. It also names an executor's place in a pool, `Executor.Affinity`, and its lifecycle, `Executor.Runtime`. `Executor.Hop.Count` counts the hops onto an executor, and `Executor.Hook` owns the Swift runtime's enqueue hooks. To run work on a ready-made executor, use the Thread Executor product of thread instead.
+Use this package when you are building an executor yourself and need the job containers and signals it runs on: Executor.Job.Queue for a plain run queue, Executor.Job.Deque for per-worker work stealing, Executor.Job.Priority for jobs that must not run before a deadline, and Executor.Shutdown.Flag to tell workers to stop.
 
-## Laws
+Class: atom.
 
-- No container runs, retains or releases a job. A job still inside a container when the container is destroyed never runs.
-- `Executor.Job.Inbox` is the `Stack<E>.Atomic` of stack, for jobs: any thread pushes, one consumer takes and parks, without a lock and without an allocation. `push(_:)` answers `wake` when the inbox was parked, so the consumer must be woken. `take()` gives every job pushed before it, earliest first. `park()` parks the inbox only from empty and answers whether it is parked after the call.
-- `Executor.Hosted` runs its jobs only inside `drain()`, on the thread that calls it. `enqueue(_:)` pushes the job to its inbox and calls `wake` once per park; `drain()` runs jobs until the inbox is empty and parked again.
-- `Executor.Job.Band` is one of five bands of priority, from `background` up to `interactive`. A job is in the band of the highest named level at or below the raw value of its priority: `interactive` from 0x21, `initiated` from 0x19, `default` from 0x15 and for 0 (unspecified), `utility` from 0x11, `background` below 0x11.
-- `Executor.Job.Priority` is a run queue by band. `push(_:)` reads the band from the priority the job has at that moment; `push(_:band:)` takes it from the caller. `pop()` gives the oldest job of the highest band that is not empty. Fairness: once `fairness` pops in a row (16 unless stated) came from one band while a lower band waited, the next pop gives the oldest job of the highest lower band, or of the band below that one once it had `fairness` such turns itself. A pop made while no lower band waits does not count. `push` and `pop` allocate nothing once the ring of the band has grown.
-- `Executor.Job.Schedule<Instant>` holds jobs for the instants of the continuous clock and the suspending clock. It releases jobs in order of earliest deadline; jobs with equal deadlines come out in the order they were scheduled. `pop(now:)` and `drain(now:_:)` return only jobs whose deadline is at or before `now`, so no job leaves before its deadline, also not within its tolerance; `drain` stops at the first job not yet due. `wake` is the instant at which the loop must wake: the smallest `deadline + tolerance` of all entries, so jobs whose windows overlap leave in one wake. `schedule` and `pop` allocate nothing once the heap has grown.
-- `Executor.Affinity` is an `Ordinal` position below a `Cardinal` count of executors; a count of zero or a position at or past the count traps.
-- `Executor.Hop.Count` counts the jobs one executor's `enqueue` was given: the executor calls `record()` once per job, and `since(_:)` is the difference from an earlier `capture()`. It sees only that executor, never the rest of the process. For an executor that owns a thread a hop is a hand-over between threads; for a default actor a test puts on a counting executor it is an entry into the actor, since in production such a hop can switch in place. A hop the optimizer merges is never made, so an expected count is a ceiling, measured in a release build.
-- `Executor.Hook.Slot` is one of the runtime's enqueue hooks; `global` is the one it holds. The main executor's enqueues do not pass through the runtime's main hook on macOS with Swift 6.4, so the slot is not offered. While an interceptor is installed with `intercept(with:_:)`, the slot runs every installed interceptor, newest first, until one returns `taken`, then what the slot held before. When the last interceptor is removed, the slot holds what it held before the first. Where the runtime has no such slot, `isAvailable` is `false` and no interceptor is called. The hooks see no hop between default actors off the main actor, so they do not count hops.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/executor", branch: "main")`
+- `.product(name: "Executor", package: "executor")`
+- `.product(name: "Executor Test Support", package: "executor")`
+
+## Products
+
+- `Executor` (library)
+- `Executor Test Support` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Executor
+
+- `Executor` (enum)
+- `Executor.Affinity` (struct)
+- `Executor.Hook` (enum)
+- `Executor.Hook.Decision` (enum)
+- `Executor.Hook.Interceptor` (struct)
+- `Executor.Hook.Registration` (struct)
+- `Executor.Hook.Slot` (enum)
+- `Executor.Hop` (enum)
+- `Executor.Hop.Count` (struct)
+- `Executor.Hosted` (class)
+- `Executor.Job` (enum)
+- `Executor.Job.Band` (enum)
+- `Executor.Job.Inbox` (typealias)
+- `Executor.Job.Link` (struct)
+- `Executor.Job.Priority` (struct)
+- `Executor.Job.Schedule` (struct)
+- `Executor.Runtime` (enum)
+- `Executor.Wait` (enum)
+- `Executor.Wait.Event` (enum)
