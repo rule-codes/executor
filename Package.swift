@@ -25,11 +25,8 @@ let package = Package(
             url: "https://github.com/rule-codes/index",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Sharing"]),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
-        .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
-        .package(url: "https://github.com/rule-codes/store", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/stack", branch: "main", traits: ["Atomic"]),
@@ -38,9 +35,6 @@ let package = Package(
         .target(
             name: "Executor",
             dependencies: [
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Clock", package: "clock"),
                 .product(name: "Heap", package: "heap"),
@@ -50,8 +44,6 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Stack Atomic", package: "stack"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Store", package: "store"),
                 .target(name: "Executor Shims"),
             ]
         ),
