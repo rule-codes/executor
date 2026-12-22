@@ -43,7 +43,7 @@ extension Executor.Job.Schedule {
         at deadline: Instant,
         tolerance: Swift.Duration = .zero
     ) where Instant == Clock.Instant<Domain> {
-        precondition(tolerance >= .zero, "tolerance must not be negative")
+        precondition(tolerance >= .zero)
         let sequence = _nextSequence
         _nextSequence &+= 1
         let latest = Instant(offset: deadline.offset + tolerance)
@@ -83,3 +83,5 @@ extension Executor.Job.Schedule {
         _wake = wake
     }
 }
+
+extension Executor.Job.Schedule: Swift.Sendable where Instant: Swift.Sendable {}

@@ -86,6 +86,19 @@ extension `Executor.Hosted Isolation Tests` {
         }
 
         @Test
+        func `checking the isolation from a job in a drain returns`() async {
+            let (wakes, wake) = AsyncStream<Void>.makeStream()
+            let executor = Executor.Hosted { wake.yield() }
+            let job = Task(executorPreference: executor) {
+                executor.checkIsolated()
+                return true
+            }
+            for await _ in wakes { break }
+            executor.drain()
+            #expect(await job.value)
+        }
+
+        @Test
         func `checking the isolation from a thread that does not drain traps`() async {
             await #expect(processExitsWith: .failure) {
                 let executor = Executor.Hosted {}

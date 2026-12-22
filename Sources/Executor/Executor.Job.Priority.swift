@@ -22,7 +22,7 @@ extension Executor.Job {
         @inlinable
         public init(fairness: Index<UnownedJob>.Count = Index<UnownedJob>.Count(UInt(16))) {
             let fairness = Int(bitPattern: fairness)
-            precondition(fairness > 0, "fairness must be at least one pop")
+            precondition(fairness > 0)
             self._storage = Heap<UnownedJob>.Bucket(keys: 5)
             self._waiting = InlineArray(repeating: 0)
             self._served = InlineArray(repeating: 0)

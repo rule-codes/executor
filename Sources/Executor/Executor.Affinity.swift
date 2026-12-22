@@ -10,10 +10,12 @@ extension Executor {
         public let count: Cardinal
 
         public init(index: Ordinal, count: Cardinal) {
-            precondition(count > .zero, "Executor.Affinity: count must be positive")
-            precondition(index < Ordinal(count), "Executor.Affinity: index out of range")
+            precondition(count > .zero)
+            precondition(index < Ordinal(count))
             self.index = index
             self.count = count
         }
     }
 }
+
+extension Executor.Affinity: Swift.Hashable {}

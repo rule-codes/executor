@@ -32,7 +32,7 @@ extension Executor.Hosted {
             wake()
 
         case .closed:
-            preconditionFailure("a hosted executor never closes its inbox")
+            preconditionFailure()
         }
     }
 
@@ -67,10 +67,6 @@ extension Executor.Hosted {
     }
 
     public func checkIsolated() {
-        guard isIsolatingCurrentContext() == true else {
-            preconditionFailure(
-                "\(type(of: self)): expected current thread to be the thread that drains the executor"
-            )
-        }
+        precondition(isIsolatingCurrentContext() == true)
     }
 }

@@ -15,3 +15,6 @@ extension Executor.Hook.Registration {
         slot.remove(identity)
     }
 }
+
+extension Executor.Hook.Registration: Swift.Equatable {}
+extension Executor.Hook.Registration: Swift.Hashable {}

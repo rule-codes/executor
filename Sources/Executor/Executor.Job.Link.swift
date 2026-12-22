@@ -41,12 +41,12 @@ extension Executor.Job.Link {
     private var first: UnsafeMutablePointer<UInt> {
         #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
             guard let job = unsafe UnsafeMutableRawPointer(bitPattern: word) else {
-                preconditionFailure("a job's word is its address")
+                preconditionFailure()
             }
             return unsafe swift_executor_job_private_v1(job)
         #else
             return ExecutorJob(job).withUnsafeExecutorPrivateData { words in
-                guard let base = words.baseAddress else { preconditionFailure("a job has two private words") }
+                guard let base = words.baseAddress else { preconditionFailure() }
                 return unsafe base.assumingMemoryBound(to: UInt.self)
             }
         #endif

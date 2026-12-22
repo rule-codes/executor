@@ -67,6 +67,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Clock", package: "clock"),
                 .product(name: "Index", package: "index"),
+                .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
     ],
