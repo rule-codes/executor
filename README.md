@@ -1,6 +1,6 @@
 # executor
 
-Use this package when you are building an executor yourself and need the job containers and signals it runs on: Executor.Job.Queue for a plain run queue, Executor.Job.Deque for per-worker work stealing, Executor.Job.Priority for jobs that must not run before a deadline, and Executor.Shutdown.Flag to tell workers to stop.
+Use this package when you are building an executor yourself: Executor.Job.Inbox, Executor.Job.Priority by Executor.Job.Band, and Executor.Job.Schedule hold its jobs; Executor.Hosted is an executor a host loop drains; Executor.Runtime is its lifecycle.
 
 Class: atom.
 
