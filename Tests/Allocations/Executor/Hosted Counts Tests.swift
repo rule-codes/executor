@@ -31,6 +31,13 @@
             Self.record("Executor.Job.Link.link", expected: 0) {
                 Benchmark.consume(Executor.Job.Link(Self.fake).link)
             }
+            let word = Executor.Job.Link(Self.fake).word
+            Self.record("Executor.Job.Link.word", expected: 0) {
+                Benchmark.consume(Executor.Job.Link(Self.fake).word)
+            }
+            Self.record("Executor.Job.Link.init(word:)", expected: 0) {
+                Benchmark.consume(Executor.Job.Link(word: word))
+            }
         }
     }
 #endif
