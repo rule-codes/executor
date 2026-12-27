@@ -22,12 +22,15 @@ extension Executor.Job {
 
 extension Executor.Job.Link: __StackAtomicLinkProtocol {
 
-    public init(word: UInt) {
-        self.job = unsafe unsafeBitCast(word, to: UnownedJob.self)
+    public init(word: Executor.Job.Inbox.Word) {
+        self.job = unsafe unsafeBitCast(word.bits, to: UnownedJob.self)
     }
 
-    public var word: UInt {
-        unsafe unsafeBitCast(job, to: UInt.self)
+    public var word: Executor.Job.Inbox.Word {
+        guard let word = unsafe Executor.Job.Inbox.Word(unsafeBitCast(job, to: UInt.self)) else {
+            preconditionFailure("a job's word is the address the runtime aligned")
+        }
+        return word
     }
 
     public var link: UInt {
@@ -40,7 +43,7 @@ extension Executor.Job.Link {
 
     private var first: UnsafeMutablePointer<UInt> {
         #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-            guard let job = unsafe UnsafeMutableRawPointer(bitPattern: word) else {
+            guard let job = unsafe UnsafeMutableRawPointer(bitPattern: word.bits) else {
                 preconditionFailure()
             }
             return unsafe swift_executor_job_private_v1(job)
