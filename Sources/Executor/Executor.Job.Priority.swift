@@ -48,7 +48,8 @@ extension Executor.Job.Priority {
 
     @inlinable
     public mutating func push(_ job: UnownedJob, band: Executor.Job.Band) {
-        _storage.push(job, key: Ordinal(UInt(band.rawValue)))
+        let refused = _storage.push(job, key: Ordinal(UInt(band.rawValue)))
+        precondition(refused == nil, "Each band has a key in the queue")
         _waiting[Int(band.rawValue)] += 1
     }
 

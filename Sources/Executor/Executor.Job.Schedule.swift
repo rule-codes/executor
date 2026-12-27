@@ -70,7 +70,7 @@ extension Executor.Job.Schedule {
 
     @inlinable
     internal mutating func _take(now: Instant) -> Entry? {
-        guard !_storage.isEmpty, _storage.min.deadline <= now else { return nil }
+        guard let deadline = _storage.peek({ $0.deadline }), deadline <= now else { return nil }
         return _storage.pop()
     }
 
