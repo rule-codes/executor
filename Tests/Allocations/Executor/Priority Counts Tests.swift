@@ -5,10 +5,8 @@
     import Testing
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let band = Executor.Job.Band.initiated
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let priority = JobPriority(rawValue: 0x19)
+        static let band = Executor.Job.Band.initiated
+        static let priority = JobPriority(rawValue: 0x19)
 
         static func job(_ tag: UInt) -> UnownedJob {
             unsafe unsafeBitCast(tag &+ 1, to: UnownedJob.self)
@@ -35,8 +33,11 @@
 
         @Test
         func `Job.Priority.init makes the bucket queue it keeps`() {
-            Self.record("Executor.Job.Priority.init(fairness:)", expected: 2) {
+            Self.record("Executor.Job.Priority.init()", expected: 2) {
                 Benchmark.consume(Executor.Job.Priority())
+            }
+            Self.record("Executor.Job.Priority.init(fairness:)", expected: 2) {
+                if let queue = Executor.Job.Priority(fairness: 1) { Benchmark.consume(queue) }
             }
         }
 

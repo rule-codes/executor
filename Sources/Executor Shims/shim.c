@@ -38,12 +38,13 @@ void *_Nullable *_Nullable swift_executor_hook_global_v1(void) {
 
 #endif
 
-void *_Nullable swift_executor_hook_exchange_v1(void *_Nullable *_Nonnull slot, void *_Nullable value) {
+void *_Nullable swift_executor_hook_exchange_v1(void *_Nullable *_Nullable slot, void *_Nullable value) {
+    if (slot == 0) { return 0; }
     return __atomic_exchange_n(slot, value, __ATOMIC_ACQ_REL);
 }
 
 // A job is a heap object (two words: metadata and reference count) followed by its two executor-private words.
-uintptr_t *_Nonnull swift_executor_job_private_v1(void *_Nonnull job) {
+uintptr_t *_Nonnull swift_executor_job_private_v1(uintptr_t job) {
     return (uintptr_t *)job + 2;
 }
 

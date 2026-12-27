@@ -1,10 +1,6 @@
+internal import Executor_Shims
 public import Stack_Atomic
-#if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-    internal import Executor_Shims
-    public import _Concurrency
-#else
-    @_spi(ExperimentalCustomExecutors) public import _Concurrency
-#endif
+public import _Concurrency
 
 extension Executor.Job {
 
@@ -27,7 +23,7 @@ extension Executor.Job.Link: __StackAtomicLinkProtocol {
     }
 
     public var word: Executor.Job.Inbox.Word {
-        guard let word = unsafe Executor.Job.Inbox.Word(unsafeBitCast(job, to: UInt.self)) else {
+        guard let word = Executor.Job.Inbox.Word(bits) else {
             preconditionFailure("a job's word is the address the runtime aligned")
         }
         return word
@@ -41,17 +37,9 @@ extension Executor.Job.Link: __StackAtomicLinkProtocol {
 
 extension Executor.Job.Link {
 
+    private var bits: UInt { unsafe unsafeBitCast(job, to: UInt.self) }
+
     private var first: UnsafeMutablePointer<UInt> {
-        #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
-            guard let job = unsafe UnsafeMutableRawPointer(bitPattern: word.bits) else {
-                preconditionFailure()
-            }
-            return unsafe swift_executor_job_private_v1(job)
-        #else
-            return ExecutorJob(job).withUnsafeExecutorPrivateData { words in
-                guard let base = words.baseAddress else { preconditionFailure() }
-                return unsafe base.assumingMemoryBound(to: UInt.self)
-            }
-        #endif
+        unsafe swift_executor_job_private_v1(bits)
     }
 }

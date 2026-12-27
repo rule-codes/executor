@@ -6,10 +6,8 @@
     import Testing
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let deadline = Clock.Continuous.Instant(offset: .milliseconds(10))
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let now = Clock.Continuous.Instant(offset: .milliseconds(20))
+        static let deadline = Clock.Continuous.Instant(offset: .milliseconds(10))
+        static let now = Clock.Continuous.Instant(offset: .milliseconds(20))
 
         static func grown() -> Executor.Job.Schedule<Clock.Continuous.Instant> {
             var schedule = Executor.Job.Schedule<Clock.Continuous.Instant>()

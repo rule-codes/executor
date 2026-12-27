@@ -5,9 +5,7 @@ public import _Concurrency
 
 extension Executor {
 
-    // SAFETY: an open class cannot be checked Sendable; its stored properties are a lock-free inbox, a
-    // @Sendable closure and an atomic, all set in init and never replaced.
-    open class Hosted: SerialExecutor, TaskExecutor, @unchecked Sendable {
+    public final class Hosted: SerialExecutor, TaskExecutor {
         private let inbox: Executor.Job.Inbox
         private let wake: @Sendable () -> Void
         private let drainer: Atomic<UInt>
@@ -24,16 +22,7 @@ extension Executor {
 extension Executor.Hosted {
 
     public func enqueue(_ job: consuming ExecutorJob) {
-        switch inbox.push(Executor.Job.Link(UnownedJob(job))) {
-        case .added:
-            break
-
-        case .wake:
-            wake()
-
-        case .closed:
-            preconditionFailure()
-        }
+        if inbox.push(Executor.Job.Link(UnownedJob(job))) == .wake { wake() }
     }
 
     public func asUnownedSerialExecutor() -> UnownedSerialExecutor {
@@ -45,14 +34,10 @@ extension Executor.Hosted {
     }
 
     public func drain() {
-        let previous = drainer.exchange(UInt(swift_executor_thread_current_v1()), ordering: .acquiringAndReleasing)
+        let previous = drainer.exchange(Self.thread, ordering: .acquiringAndReleasing)
         defer { drainer.store(previous, ordering: .releasing) }
-        while true {
+        while !inbox.park() {
             var jobs = inbox.take()
-            if jobs.isEmpty {
-                if inbox.park() { return }
-                continue
-            }
             while let link = jobs.next() {
                 unsafe link.job.runSynchronously(on: asUnownedSerialExecutor())
             }
@@ -62,8 +47,10 @@ extension Executor.Hosted {
 
 extension Executor.Hosted {
 
+    private static var thread: UInt { swift_executor_thread_current_v1() }
+
     public func isIsolatingCurrentContext() -> Bool? {
-        drainer.load(ordering: .acquiring) == UInt(swift_executor_thread_current_v1())
+        drainer.load(ordering: .acquiring) == Self.thread
     }
 
     public func checkIsolated() {

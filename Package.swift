@@ -63,6 +63,7 @@ let package = Package(
             name: "Executor Tests",
             dependencies: [
                 .target(name: "Executor"),
+                .target(name: "Executor Shims"),
                 .target(name: "Executor Test Support"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Clock", package: "clock"),

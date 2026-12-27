@@ -19,7 +19,7 @@ extension Executor.Hop.Count {
 
     @inlinable
     public func record() {
-        _atomic.add(1, ordering: .relaxed)
+        _atomic.wrappingAdd(1, ordering: .relaxed)
     }
 
     @inlinable

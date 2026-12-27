@@ -43,12 +43,17 @@ extension Executor.Job.Schedule {
         at deadline: Instant,
         tolerance: Swift.Duration = .zero
     ) where Instant == Clock.Instant<Domain> {
-        precondition(tolerance >= .zero)
         let sequence = _nextSequence
         _nextSequence &+= 1
-        let latest = Instant(offset: deadline.offset + tolerance)
-        if let wake = _wake, wake <= latest {} else { _wake = latest }
+        let latest = Instant(offset: _latest(deadline.offset, tolerance: tolerance))
+        _wake = _wake.map { min($0, latest) } ?? latest
         _storage.push(Entry(job: job, deadline: deadline, latest: latest, sequence: sequence))
+    }
+
+    @inlinable
+    internal func _latest(_ deadline: Swift.Duration, tolerance: Swift.Duration) -> Swift.Duration {
+        let (sum, isPastLast) = deadline.attoseconds.addingReportingOverflow(max(tolerance, .zero).attoseconds)
+        return Swift.Duration(attoseconds: isPastLast ? .max : sum)
     }
 
     @inlinable
@@ -78,7 +83,7 @@ extension Executor.Job.Schedule {
     internal mutating func _recomputeWake() {
         var wake: Instant?
         _storage.forEach { entry in
-            if let current = wake, current <= entry.latest {} else { wake = entry.latest }
+            wake = wake.map { min($0, entry.latest) } ?? entry.latest
         }
         _wake = wake
     }

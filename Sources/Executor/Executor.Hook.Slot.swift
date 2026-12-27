@@ -66,17 +66,16 @@ extension Executor.Hook.Slot {
         }
     }
 
+    internal func exchange(_ word: UInt) -> UInt {
+        UInt(bitPattern: unsafe swift_executor_hook_exchange_v1(address, UnsafeMutableRawPointer(bitPattern: word)))
+    }
+
     internal func insert(_ interceptor: Executor.Hook.Interceptor) -> UInt {
         withChain { chain in
             let identity = chain.next
             chain.next += 1
-            if chain.entries.isEmpty, let address = unsafe address {
-                chain.previous = UInt(
-                    bitPattern: unsafe swift_executor_hook_exchange_v1(
-                        address,
-                        unsafe unsafeBitCast(function, to: UnsafeMutableRawPointer.self)
-                    )
-                )
+            if chain.entries.isEmpty {
+                chain.previous = exchange(UInt(bitPattern: unsafe unsafeBitCast(function, to: UnsafeMutableRawPointer.self)))
             }
             chain.entries.append(Executor.Hook.Chain.Entry(identity: identity, interceptor: interceptor))
             return identity
@@ -86,11 +85,8 @@ extension Executor.Hook.Slot {
     internal func remove(_ identity: UInt) {
         withChain { chain in
             chain.entries.removeAll { $0.identity == identity }
-            if chain.entries.isEmpty, let address = unsafe address {
-                _ = unsafe swift_executor_hook_exchange_v1(
-                    address,
-                    UnsafeMutableRawPointer(bitPattern: chain.previous)
-                )
+            if chain.entries.isEmpty {
+                _ = exchange(chain.previous)
                 chain.previous = 0
             }
         }

@@ -36,9 +36,9 @@ extension `Executor.Hosted Tests` {
             value += 1
         }
 
-        func incrementTwiceAcrossYield() async {
+        func increment(across gate: AsyncStream<Void>) async {
             value += 1
-            await Task {}.value
+            for await _ in gate { break }
             value += 1
         }
     }
@@ -85,9 +85,10 @@ extension `Executor.Hosted Tests` {
             let executor = Executor.Hosted { wakes.record() }
             let counter = Counter(executor: executor)
             let finished = Atomic<Bool>(false)
+            let (gate, open) = AsyncStream<Void>.makeStream()
 
             let task = Task {
-                await counter.incrementTwiceAcrossYield()
+                await counter.increment(across: gate)
                 finished.store(true, ordering: .sequentiallyConsistent)
             }
             var turns = wakes.signal.makeAsyncIterator()
@@ -96,6 +97,7 @@ extension `Executor.Hosted Tests` {
             executor.drain()
             #expect(finished.load(ordering: .sequentiallyConsistent) == false)
 
+            open.yield()
             await turns.next()
             executor.drain()
             await task.value

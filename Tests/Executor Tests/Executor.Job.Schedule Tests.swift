@@ -112,6 +112,20 @@ struct `Executor.Job.Schedule Tests` {
     }
 
     @Test
+    func `the wake instant follows the entries that remain after a drain`() {
+        var schedule = Executor.Job.Schedule<Continuous>()
+        schedule.schedule(unsafe UnownedJob.mock(UInt(1)), at: at(10))
+        schedule.schedule(unsafe UnownedJob.mock(UInt(2)), at: at(20), tolerance: .milliseconds(5))
+        schedule.schedule(unsafe UnownedJob.mock(UInt(3)), at: at(30), tolerance: .milliseconds(30))
+
+        var observed: [UInt] = []
+        schedule.drain(now: at(10)) { unsafe observed.append($0.tag) }
+        #expect(observed == [1])
+        let wake = schedule.wake
+        #expect(wake == at(25))
+    }
+
+    @Test
     func `a job scheduled after a pop with an earlier deadline sets the wake`() {
         var schedule = Executor.Job.Schedule<Continuous>()
         schedule.schedule(unsafe UnownedJob.mock(UInt(1)), at: at(10))
@@ -137,5 +151,41 @@ struct `Executor.Job.Schedule Tests` {
         #expect(wake == Suspending(offset: .milliseconds(12)))
         let popped = schedule.pop(now: Suspending(offset: .milliseconds(10)))
         #expect(unsafe popped?.tag == 7)
+    }
+
+    @Test
+    func `a tolerance below zero allows no delay`() {
+        var schedule = Executor.Job.Schedule<Continuous>()
+        schedule.schedule(unsafe UnownedJob.mock(UInt(1)), at: at(10), tolerance: .milliseconds(-5))
+        let wake = schedule.wake
+        #expect(wake == at(10))
+    }
+
+    @Test
+    func `a tolerance past the last instant ends the window at the last instant`() {
+        let last = Swift.Duration(attoseconds: .max)
+        let step = Swift.Duration(attoseconds: 1)
+        for (deadline, tolerance) in [(last, last), (last, step), (last - step, step), (step, last)] {
+            var schedule = Executor.Job.Schedule<Continuous>()
+            schedule.schedule(unsafe UnownedJob.mock(UInt(1)), at: Continuous(offset: deadline), tolerance: tolerance)
+            let wake = schedule.wake
+            #expect(wake == Continuous(offset: last))
+        }
+    }
+
+    @Test
+    func `a window that fits ends at the deadline plus the tolerance`() {
+        let last = Swift.Duration(attoseconds: .max)
+        let step = Swift.Duration(attoseconds: 1)
+        let spread: [(Swift.Duration, Swift.Duration)] = (1...100).map { factor in
+            let word = Int128(factor) &* 0x5851_F42D_4C95_7F2D_1405_7B7E_F767_814F
+            return (Swift.Duration(attoseconds: word / 2), Swift.Duration(attoseconds: Int128((word &* 31).magnitude >> 2)))
+        }
+        for (deadline, tolerance) in [(.zero, .zero), (.zero, step), (step, .zero), (.zero, last), (last - step, .zero), (last, .zero)] + spread {
+            var schedule = Executor.Job.Schedule<Continuous>()
+            schedule.schedule(unsafe UnownedJob.mock(UInt(1)), at: Continuous(offset: deadline), tolerance: tolerance)
+            let wake = schedule.wake
+            #expect(wake == Continuous(offset: deadline + tolerance))
+        }
     }
 }

@@ -37,6 +37,9 @@ struct `Executor.Job.Band Tests` {
     @Test
     func `the bands are ordered from background up to interactive`() {
         #expect(Executor.Job.Band.allCases == [.background, .utility, .default, .initiated, .interactive])
-        #expect(Executor.Job.Band.allCases == Executor.Job.Band.allCases.sorted())
+        for (lower, higher) in zip(Executor.Job.Band.allCases, Executor.Job.Band.allCases.dropFirst()) {
+            #expect(lower < higher)
+            #expect(!(higher < lower))
+        }
     }
 }

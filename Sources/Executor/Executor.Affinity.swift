@@ -9,9 +9,8 @@ extension Executor {
 
         public let count: Cardinal
 
-        public init(index: Ordinal, count: Cardinal) {
-            precondition(count > .zero)
-            precondition(index < Ordinal(count))
+        public init?(index: Ordinal, count: Cardinal) {
+            guard index < Ordinal(count) else { return nil }
             self.index = index
             self.count = count
         }

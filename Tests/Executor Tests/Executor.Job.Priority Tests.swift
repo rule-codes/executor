@@ -33,8 +33,36 @@ private func drain(_ queue: inout Executor.Job.Priority) -> [UInt] {
     return observed
 }
 
+private struct NoQueue: Swift.Error {}
+
+private func makeQueue(fairness: UInt) throws -> Executor.Job.Priority {
+    guard let queue = Executor.Job.Priority(fairness: Index<UnownedJob>.Count(fairness)) else { throw NoQueue() }
+    return queue
+}
+
 @Suite
 struct `Executor.Job.Priority Tests` {
+
+    @Test
+    func `a fairness of zero makes no queue`() {
+        #expect(throws: NoQueue.self) { _ = try makeQueue(fairness: 0) }
+    }
+
+    @Test
+    func `the largest fairness serves a higher band first`() throws {
+        var queue = try makeQueue(fairness: .max)
+        queue.push(unsafe UnownedJob.mock(0), band: .background)
+        for tag in UInt(1)..<4 { queue.push(unsafe UnownedJob.mock(tag), band: .interactive) }
+        #expect(drain(&queue) == [1, 2, 3, 0])
+    }
+
+    @Test
+    func `without a stated fairness a lower band is served after sixteen pops`() {
+        var queue = Executor.Job.Priority()
+        for tag in UInt(0)..<20 { queue.push(unsafe UnownedJob.mock(tag), band: .interactive) }
+        queue.push(unsafe UnownedJob.mock(900), band: .background)
+        #expect(drain(&queue) == Array(0..<16) + [900] + Array(16..<20))
+    }
 
     @Test
     func `an empty queue pops nothing`() {
@@ -81,8 +109,8 @@ struct `Executor.Job.Priority Tests` {
     }
 
     @Test
-    func `a lower band is served after the fixed number of pops while a higher band never empties`() {
-        var queue = Executor.Job.Priority(fairness: Index<UnownedJob>.Count(UInt(3)))
+    func `a lower band is served after the fixed number of pops while a higher band never empties`() throws {
+        var queue = try makeQueue(fairness: 3)
         queue.push(unsafe UnownedJob.mock(900), band: .background)
         queue.push(unsafe UnownedJob.mock(901), band: .background)
         var observed: [UInt] = []
@@ -95,8 +123,8 @@ struct `Executor.Job.Priority Tests` {
     }
 
     @Test
-    func `the turn goes to the highest lower band, and below it once that band had its turns`() {
-        var queue = Executor.Job.Priority(fairness: Index<UnownedJob>.Count(UInt(2)))
+    func `the turn goes to the highest lower band, and below it once that band had its turns`() throws {
+        var queue = try makeQueue(fairness: 2)
         for tag in UInt(0)..<20 { queue.push(unsafe UnownedJob.mock(tag), band: .interactive) }
         for tag in UInt(100)..<110 { queue.push(unsafe UnownedJob.mock(tag), band: .default) }
         queue.push(unsafe UnownedJob.mock(900), band: .background)
@@ -108,8 +136,8 @@ struct `Executor.Job.Priority Tests` {
     }
 
     @Test
-    func `pops made while no lower band waits do not count`() {
-        var queue = Executor.Job.Priority(fairness: Index<UnownedJob>.Count(UInt(2)))
+    func `pops made while no lower band waits do not count`() throws {
+        var queue = try makeQueue(fairness: 2)
         for tag in UInt(0)..<6 { queue.push(unsafe UnownedJob.mock(tag), band: .interactive) }
         var observed: [UInt] = []
         for _ in 0..<3 {
@@ -121,8 +149,8 @@ struct `Executor.Job.Priority Tests` {
     }
 
     @Test
-    func `a fairness of one alternates between two bands`() {
-        var queue = Executor.Job.Priority(fairness: Index<UnownedJob>.Count(UInt(1)))
+    func `a fairness of one alternates between two bands`() throws {
+        var queue = try makeQueue(fairness: 1)
         for tag in UInt(0)..<3 { queue.push(unsafe UnownedJob.mock(tag), band: .initiated) }
         for tag in UInt(100)..<103 { queue.push(unsafe UnownedJob.mock(tag), band: .utility) }
         #expect(drain(&queue) == [0, 100, 1, 101, 2, 102])

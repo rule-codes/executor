@@ -1,4 +1,5 @@
 import Executor
+import Executor_Shims
 import Synchronization
 import Testing
 
@@ -79,6 +80,43 @@ extension `Executor.Hook.Slot Tests` {
                 await Task.detached {}.value
             }
             #expect(seen.value == 0)
+        }
+
+        private static func detachedAfterIntercepting(_ interceptor: Executor.Hook.Interceptor) -> Task<Void, Never> {
+            Executor.Hook.Slot.global.intercept(with: interceptor) {}
+            return Task.detached {}
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `an interceptor of a synchronous body sees nothing after it`() async {
+            let scope = `Executor.Hook.Slot Tests`.scope()
+            let seen = Seen(scope: scope)
+            await Marker.$scope.withValue(scope) {
+                await Self.detachedAfterIntercepting(seen.interceptor(.pass)).value
+            }
+            #expect(seen.value == 0)
+        }
+
+        private static let earlier = Atomic<Int>(0)
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a hook set before the first interceptor still gets each passed job, and is back after the last`() async {
+            await #expect(processExitsWith: .success) {
+                typealias Original = @convention(thin) (UnownedJob) -> Void
+                let hook: @convention(thin) (UnownedJob, Original) -> Void = { job, original in
+                    Integration.earlier.add(1, ordering: .sequentiallyConsistent)
+                    original(job)
+                }
+                let word = unsafe UnsafeMutableRawPointer(bitPattern: unsafeBitCast(hook, to: UInt.self))
+                _ = unsafe swift_executor_hook_exchange_v1(swift_executor_hook_global_v1(), word)
+
+                await Executor.Hook.Slot.global.intercept(with: Executor.Hook.Interceptor { _ in .pass }) {
+                    let before = Integration.earlier.load(ordering: .sequentiallyConsistent)
+                    await Task.detached {}.value
+                    precondition(Integration.earlier.load(ordering: .sequentiallyConsistent) > before)
+                }
+                precondition(unsafe swift_executor_hook_exchange_v1(swift_executor_hook_global_v1(), nil) == word)
+            }
         }
 
         @Test(.timeLimit(.minutes(1)))

@@ -7,7 +7,6 @@ enum `Executor.Hosted Isolation Tests` {}
 extension `Executor.Hosted Isolation Tests` {
     actor Owner {
         let executor: Executor.Hosted
-        var value = 7
 
         init(executor: Executor.Hosted) {
             self.executor = executor
@@ -17,8 +16,9 @@ extension `Executor.Hosted Isolation Tests` {
             unsafe executor.asUnownedSerialExecutor()
         }
 
-        nonisolated func assumedValue() -> Int {
-            assumeIsolated { $0.value }
+        nonisolated func confirm() -> Bool {
+            preconditionIsolated()
+            return true
         }
     }
 }
@@ -28,15 +28,15 @@ extension `Executor.Hosted Isolation Tests` {
     struct Test {
 
         @Test
-        func `a job in a drain can assume the isolation of an actor on the executor`() async {
+        func `a job in a drain has the isolation of an actor on the executor`() async {
             let (outerWakes, outerWake) = AsyncStream<Void>.makeStream()
             let (innerWakes, innerWake) = AsyncStream<Void>.makeStream()
             let outer = Executor.Hosted { outerWake.yield() }
             let inner = Executor.Hosted { innerWake.yield() }
             let owner = Owner(executor: outer)
 
-            let assumed = Task(executorPreference: inner) {
-                owner.assumedValue()
+            let confirmed = Task(executorPreference: inner) {
+                owner.confirm()
             }
             for await _ in innerWakes { break }
             let lend = Task(executorPreference: outer) {
@@ -46,7 +46,7 @@ extension `Executor.Hosted Isolation Tests` {
             outer.drain()
             await lend.value
 
-            #expect(await assumed.value == 7)
+            #expect(await confirmed.value)
         }
 
         @Test
