@@ -40,5 +40,14 @@
                 Benchmark.consume(schedule.pop(now: Self.now))
             }
         }
+
+        @Test
+        func `Job.Schedule.drain keeps nothing once the heap has grown`() {
+            var schedule = Self.grown()
+            Self.record("Executor.Job.Schedule.drain(now:_:)", expected: 0) {
+                schedule.schedule(Self.job(1), at: Self.deadline)
+                schedule.drain(now: Self.now) { Benchmark.consume($0) }
+            }
+        }
     }
 #endif

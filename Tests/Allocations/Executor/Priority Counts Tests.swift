@@ -68,5 +68,14 @@
                 Benchmark.consume(queue.isEmpty)
             }
         }
+
+        @Test
+        func `Job.Priority.push reads the band from the job`() {
+            var queue = Self.run()
+            Self.record("Executor.Job.Priority.push(_:)", expected: 0) {
+                queue.push(Self.fake)
+                Benchmark.consume(queue.pop())
+            }
+        }
     }
 #endif

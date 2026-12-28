@@ -30,7 +30,7 @@ extension Executor.Job.Schedule {
 extension Executor.Job.Schedule.Entry: Swift.Equatable {
 
     @inlinable
-    public static func == (lhs: Self, rhs: Self) -> Bool {
+    package static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.deadline == rhs.deadline && lhs.sequence == rhs.sequence
     }
 }
@@ -38,7 +38,7 @@ extension Executor.Job.Schedule.Entry: Swift.Equatable {
 extension Executor.Job.Schedule.Entry: Swift.Comparable {
 
     @inlinable
-    public static func < (lhs: Self, rhs: Self) -> Bool {
+    package static func < (lhs: Self, rhs: Self) -> Bool {
         (lhs.deadline, lhs.sequence) < (rhs.deadline, rhs.sequence)
     }
 }

@@ -39,5 +39,16 @@
                 Benchmark.consume(Executor.Job.Link(word: word))
             }
         }
+
+        @Test
+        func `Hosted.checkIsolated passes inside drain without an allocation`() {
+            let executor = Executor.Hosted {}
+            _ = Task(executorPreference: executor) {
+                Self.record("Executor.Hosted.checkIsolated()", expected: 0) {
+                    executor.checkIsolated()
+                }
+            }
+            executor.drain()
+        }
     }
 #endif
