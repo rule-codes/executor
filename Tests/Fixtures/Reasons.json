@@ -1,49 +1,49 @@
 [
   {
     "place": "Sources/Executor/Executor.Hook.Slot.swift address unseen",
-    "digest": "4b97aa22ad24308d-bfd6db8628003641",
+    "digest": "4b97aa22ad24308d-ca33b8219d142a20",
     "claim": "safe",
     "reason": "The shim takes nothing and only gives the address of the runtime's hook, or null where the runtime has none; the result of address is optional, so null is a value here.",
     "writer": 9911
   },
   {
     "place": "Sources/Executor/Executor.Hook.Slot.swift exchange unseen",
-    "digest": "589c2a578085feab-30312fb2548289e7",
+    "digest": "589c2a578085feab-9e2501793e854af2",
     "claim": "safe",
     "reason": "Any word may be stored, and address is handed over as it is, null included: the shim answers null without a slot. exchange(_:) is the one place that calls it.",
     "writer": 9911
   },
   {
     "place": "Sources/Executor/Executor.Hook.Slot.swift insert unseen",
-    "digest": "9be18022a3df6f2b-4ddd71e5c990ce39",
+    "digest": "d28e0b8dc6ed670e-0d09c9b24654256f",
     "claim": "safe",
     "reason": "The cast stops only where the two sizes differ. function is a Function, a thin function by the typealias above, so one pointer without a context, as wide as the raw pointer it becomes.",
     "writer": 9911
   },
   {
     "place": "Sources/Executor/Executor.Hook.Slot.swift run unseen",
-    "digest": "f4b2e77422ac1a21-6be233b2cd09d76e",
+    "digest": "8dc9dcc5ab7aa775-50be1b0b54d93b7e",
     "claim": "safe",
     "reason": "The cast stops only where the two sizes differ, and Function is a thin function by its typealias, as wide as a raw pointer. The if let above keeps out the null of a hook that was not set.",
     "writer": 9911
   },
   {
     "place": "Sources/Executor/Executor.Hosted.swift checkIsolated precondition",
-    "digest": "cd5e27fae94feb7b-f7ada47633ae7337",
+    "digest": "cd5e27fae94feb7b-ea12ccc76bc6bcdf",
     "claim": "precondition",
     "reason": "SerialExecutor fixes the signature of checkIsolated(): it cannot fail or answer, and must stop the program where the current context is not isolated by the executor.",
     "writer": 9911
   },
   {
     "place": "Sources/Executor/Executor.Hosted.swift drain unseen",
-    "digest": "270a5f25711a5efd-6da0390a865489bd",
+    "digest": "270a5f25711a5efd-715069a8d11aaab6",
     "claim": "safe",
     "reason": "A job may be run once, by its executor. enqueue(_:) consumes each job and pushes one link for it, and this loop takes that link out of the inbox and runs it once, on the executor it was given to.",
     "writer": 9911
   },
   {
     "place": "Sources/Executor/Executor.Hosted.swift thread unseen",
-    "digest": "dcd7f17f753fff49-6915eefa6e615ff2",
+    "digest": "dcd7f17f753fff49-5abb9c2aabd43b31",
     "claim": "safe",
     "reason": "The shim takes nothing and answers the number of the calling thread. thread is the one place that calls it.",
     "writer": 9911
@@ -64,14 +64,14 @@
   },
   {
     "place": "Sources/Executor/Executor.Job.Priority.swift push index",
-    "digest": "458f97ddc5843c8d-719d02bd24cd2caa",
+    "digest": "458f97ddc5843c8d-9b180fb18ca20165",
     "claim": "safe",
     "reason": "Band is an enum of five cases with raw values from 0, so the index is 0 to 4, and _waiting is declared as an InlineArray of 5.",
     "writer": 9911
   },
   {
     "place": "Sources/Executor/Executor.Job.Priority.swift push precondition",
-    "digest": "74c2cafaca4acd84-719d02bd24cd2caa",
+    "digest": "74c2cafaca4acd84-9b180fb18ca20165",
     "claim": "safe",
     "reason": "The queue refuses only a key at or past its number of keys. init makes _storage with 5 keys and nothing replaces it, and Band has five cases with raw values from 0, so the key is 0 to 4.",
     "writer": 9911
