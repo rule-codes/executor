@@ -30,6 +30,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/stack", branch: "main", traits: ["Atomic"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -69,6 +70,7 @@ let package = Package(
                 .product(name: "Clock", package: "clock"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

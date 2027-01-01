@@ -1,5 +1,6 @@
 import Dispatch
 import Executor
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -8,23 +9,19 @@ extension `Executor.Hosted Tests` {
         // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         let order = Mutex<[(producer: Int, sequence: Int)]>([])
         let wakes = Atomic<Int>(0)
-        // SAFETY: the executor's wake adds one from any producer thread while the consumer takes one; no await inside.
-        let turns = Mutex(0)
+        let turns: AsyncStream<Void>
+        private let turn: AsyncStream<Void>.Continuation
+
+        init() {
+            (turns, turn) = AsyncStream.makeStream()
+        }
     }
 }
 
 extension `Executor.Hosted Tests`.Arrivals {
     func wake() {
         wakes.add(1, ordering: .relaxed)
-        turns.withLock { $0 += 1 }
-    }
-
-    func take() -> Bool {
-        turns.withLock { turns in
-            guard turns > 0 else { return false }
-            turns -= 1
-            return true
-        }
+        turn.yield()
     }
 
     func record(_ producer: Int, _ sequence: Int) {
@@ -41,7 +38,7 @@ extension `Executor.Hosted Tests` {
         static let producers = 8
         static let jobs = 500
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `jobs from several threads each run once, in order per producer, with one wake per sleep`() async {
             let arrivals = Arrivals()
             let executor = Executor.Hosted { arrivals.wake() }
@@ -49,13 +46,10 @@ extension `Executor.Hosted Tests` {
             let drains = Atomic<Int>(0)
 
             let consumer = Task.detached {
-                while arrivals.count < total {
-                    guard arrivals.take() else {
-                        do { try await Task.sleep(for: .milliseconds(1)) } catch {}
-                        continue
-                    }
+                for await _ in arrivals.turns {
                     executor.drain()
                     drains.add(1, ordering: .sequentiallyConsistent)
+                    if arrivals.count >= total { break }
                 }
             }
 

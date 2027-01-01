@@ -1,9 +1,10 @@
 #if !(os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS))
     @_spi(ExperimentalCustomExecutors) import Executor
+    import Standard_Library_Extensions_Test_Support
     import Testing
     @_spi(ExperimentalCustomExecutors) import _Concurrency
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Executor.Hosted+MainExecutor Tests` {
 
         @Test

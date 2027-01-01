@@ -1,5 +1,6 @@
 import Executor
 import Executor_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
@@ -32,7 +33,7 @@ private actor Subject {
     }
 }
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `Executor.Job.Link Tests` {
 
     @Test

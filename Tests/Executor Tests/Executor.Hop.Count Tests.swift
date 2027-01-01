@@ -1,6 +1,7 @@
 import Cardinal
 import Dispatch
 import Executor
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Executor.Hop.Count Tests` {}
@@ -85,7 +86,7 @@ extension `Executor.Hop.Count Tests` {
     @Suite
     struct Integration {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a hop per call is counted once per call`() async {
             let executor = Counting()
             let subject = Subject(on: executor)
@@ -98,7 +99,7 @@ extension `Executor.Hop.Count Tests` {
             #expect(hops <= 1_000)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a lent body is one hop`() async {
             let executor = Counting()
             let subject = Subject(on: executor)
@@ -109,7 +110,7 @@ extension `Executor.Hop.Count Tests` {
             #expect(executor.hops.since(earlier) <= 1)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `hops onto other actors are not counted`() async {
             let executor = Counting()
             _ = Subject(on: executor)

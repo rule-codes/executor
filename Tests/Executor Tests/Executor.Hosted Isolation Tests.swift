@@ -1,4 +1,5 @@
 import Executor
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -24,7 +25,7 @@ extension `Executor.Hosted Isolation Tests` {
 }
 
 extension `Executor.Hosted Isolation Tests` {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct Test {
 
         @Test

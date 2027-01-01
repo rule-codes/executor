@@ -1,4 +1,5 @@
 import Executor
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -56,7 +57,7 @@ extension `Executor.Hosted Tests` {
             #expect(wakes.load(ordering: .sequentiallyConsistent) == 0)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an enqueued job asks for a turn and runs only when drained`() async {
             let wakes = Wakes()
             let ran = Atomic<Bool>(false)
@@ -79,7 +80,7 @@ extension `Executor.Hosted Tests` {
             #expect(wakes.count.load(ordering: .sequentiallyConsistent) == 1)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a job that arrives after a drain asks for another turn`() async {
             let wakes = Wakes()
             let executor = Executor.Hosted { wakes.record() }

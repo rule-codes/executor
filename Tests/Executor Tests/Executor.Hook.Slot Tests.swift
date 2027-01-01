@@ -1,5 +1,6 @@
 import Executor
 import Executor_Shims
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -59,7 +60,7 @@ extension `Executor.Hook.Slot Tests` {
     @Suite
     struct Integration {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an interceptor sees the creation of a task the test makes`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let seen = Seen(scope: scope)
@@ -71,7 +72,7 @@ extension `Executor.Hook.Slot Tests` {
             #expect(seen.value == 1)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a removed interceptor sees nothing`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let seen = Seen(scope: scope)
@@ -87,7 +88,7 @@ extension `Executor.Hook.Slot Tests` {
             return Task.detached {}
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an interceptor of a synchronous body sees nothing after it`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let seen = Seen(scope: scope)
@@ -99,7 +100,7 @@ extension `Executor.Hook.Slot Tests` {
 
         private static let earlier = Atomic<Int>(0)
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a hook set before the first interceptor still gets each passed job, and is back after the last`() async {
             await #expect(processExitsWith: .success) {
                 typealias Original = @convention(thin) (UnownedJob) -> Void
@@ -119,7 +120,7 @@ extension `Executor.Hook.Slot Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an installed interceptor sees tasks until its registration is removed`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let seen = Seen(scope: scope)
@@ -132,7 +133,7 @@ extension `Executor.Hook.Slot Tests` {
             #expect(seen.value == 1)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `the newest interceptor runs first and a taken job reaches no other`() async {
             let scope = `Executor.Hook.Slot Tests`.scope()
             let older = Seen(scope: scope)
